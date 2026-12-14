@@ -1436,13 +1436,13 @@ body.light-mode #admin-container .admin-section-header h3,body.light-mode #admin
         <div style="font-size: 0.85rem; line-height: 1.5; color: var(--text-main);">
             <p style="background: rgba(34, 197, 94, 0.08); padding: 10px; border-radius: 8px; border-left: 4px solid var(--success); margin-top: 0;">
                 El SAC es el <b>50% de tu mejor remuneración bruta remunerativa</b> del semestre (Art. 121/122 LCT).<br><br>
-                <b>Incluye:</b> Básico + Antigüedad + Presentismo + Nocturnidad + plus por feriados trabajados + horas extra + adicional vacacional (si tuviste vacaciones ese mes).<br>
-                <b>NO incluye:</b> Viático ni Adicional No Remunerativo — el acta aclara que esas sumas no cuentan para el SAC.
+                <b>Incluye:</b> Básico + Antigüedad + Presentismo + Nocturnidad + plus por feriados trabajados + horas extra.<br>
+                <b>NO incluye:</b> Viático, Adicional No Remunerativo ni el Adicional Vacacional (así lo liquida la empresa en tus recibos).
             </p>
             <div class="form-row" style="margin-bottom: 12px; gap: 8px;">
                 <select id="aguinaldoSemestre" style="flex:1.4;">
-                    <option value="1">1er Semestre (Ene-Jun) — se paga 30/06</option>
-                    <option value="2">2do Semestre (Jul-Dic) — se paga 18/12</option>
+                    <option value="1">1er semestre (Ene-Jun)</option>
+                    <option value="2">2do semestre (Jul-Dic)</option>
                 </select>
                 <input type="number" id="aguinaldoAnio" value="2026" style="flex:0.6; min-width:70px;">
             </div>
@@ -4193,13 +4193,21 @@ async function cargarDatosNube() {
             const presentismoReal = (diasFaltaSA > 0 || diasSusp > 0) ? 0 : v.presentismo;
             const descuentoFaltaYSuspension = ((v.basico + antigMonto) / 25) * (diasFaltaSA + diasSusp);
 
-            const totalMes = v.basico + presentismoReal + antigMonto + pagoHorasExtra + montoFeriado + plusVacacionalTotal + montoNoct - descuentoFaltaYSuspension;
+            // El adicional vacacional NO entra en la mejor remuneración del SAC (verificado contra recibo SAC jun-2026: la empresa tomó mayo, no febrero con vacaciones)
+            const totalMes = v.basico + presentismoReal + antigMonto + pagoHorasExtra + montoFeriado + montoNoct - descuentoFaltaYSuspension;
 
             if (!esFuturo && totalMes > mejor) { mejor = totalMes; mejorMesNombre = nombresMes[mes]; }
             filas.push({ mes: nombresMes[mes], total: totalMes, esFuturo, esEnCurso, tieneTurnos });
         }
 
         const sac = mejor / 2;
+        // Descuentos del SAC: misma lógica que el sueldo (17% por defecto). Con Preventivo de Crisis el recibo lo parte
+        // 25% remunerativo / 75% no remunerativo, pero el neto final es igual: SAC x (1 - 17%). Verificado con recibo SAC jun-2026.
+        const vSac = window.obtenerValoresMes(new Date(año, mesesSemestre[5], 1));
+        const pctDescSac = (typeof vSac.descuentos === 'number' && !isNaN(vSac.descuentos)) ? vSac.descuentos : 17;
+        const descSac = sac * (pctDescSac / 100);
+        const netoSac = sac - descSac;
+        const fmtSac = (n) => '$' + n.toLocaleString('es-AR', {maximumFractionDigits:0});
         let html = '<div style="margin-top:10px;">';
         filas.forEach(f => {
             const destacado = f.mes === mejorMesNombre;
@@ -4213,8 +4221,10 @@ async function cargarDatosNube() {
         html += '</div>';
         html += `<div style="margin-top:14px; padding:12px; background:rgba(34,197,94,0.1); border-radius:10px; border:1px solid var(--success); text-align:center;">
             <div style="font-size:0.75rem; color:var(--text-dim);">Mejor remuneración: ${mejorMesNombre || '—'}</div>
-            <div style="font-size:1.3rem; font-weight:900; color:var(--success);">$${sac.toLocaleString('es-AR', {maximumFractionDigits:0})}</div>
-            <div style="font-size:0.7rem; color:var(--text-dim); margin-top:4px;">Aguinaldo estimado (50% de la mejor)</div>
+            <div style="font-size:0.75rem; color:var(--text-dim); margin-top:6px;">Aguinaldo bruto (50% de la mejor): <b style="color:var(--text-main);">${fmtSac(sac)}</b></div>
+            <div style="font-size:0.75rem; color:var(--text-dim);">Descuentos (${pctDescSac}%): <b style="color:var(--danger);">- ${fmtSac(descSac)}</b></div>
+            <div style="font-size:0.7rem; color:var(--text-dim); margin-top:8px;">Neto estimado en mano</div>
+            <div style="font-size:1.5rem; font-weight:900; color:var(--success);">${fmtSac(netoSac)}</div>
         </div>`;
 
         const mejorFila = filas.find(f => f.mes === mejorMesNombre);
