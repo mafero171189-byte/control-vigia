@@ -17,6 +17,7 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.mode !== 'navigate') return; // el resto sale directo a la red, como siempre
+  if (new URL(req.url).pathname.endsWith('.apk')) return; // la descarga de Android no es la app: no se guarda como copia
   event.respondWith((async () => {
     try {
       const res = await fetch(req);

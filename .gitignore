@@ -1,0 +1,6 @@
+# El ZIP de PWA Builder y la clave de firma nunca van al repositorio (es público).
+*.zip
+*.keystore
+*.jks
+*.p12
+signing-key-info.txt
