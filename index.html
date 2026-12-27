@@ -303,8 +303,9 @@
         .guia-box { background: var(--input-bg); border-radius: 10px; margin-bottom: 8px; overflow: hidden; transition: 0.3s; }
         .guia-box.collapsed .admin-section-content { display: none; }
         .guia-box.collapsed .admin-section-arrow { transform: rotate(-90deg); }
-        .guia-box .admin-section-header { padding: 10px 12px; }
+        .guia-box .admin-section-header { padding: 10px 12px; gap: 10px; }
         .guia-box .admin-section-content { padding: 0 12px 12px 12px; }
+        .guia-grupo { margin: 16px 0 8px; font-size: 0.78rem; font-weight: 800; color: var(--text-dim); }
         .btn-msg { background: var(--admin); color: white; border: none; padding: 12px; border-radius: 10px; font-weight: bold; cursor: pointer; width: 100%; text-transform: uppercase; }
 
         .user-list-card { background: var(--card-bg); border: 1px solid var(--border); padding: 15px; border-radius: 14px; margin-bottom: 10px; display: flex; flex-direction: column; gap: 5px; }
@@ -851,7 +852,7 @@ body:not(.light-mode) input[type="date"]::-webkit-calendar-picker-indicator{filt
         <h2 style="color: var(--accent); margin-top: 0; font-size: 1.5rem;">¡Bienvenido a Control Vigía! 🛡️</h2>
         <p style="font-size: 0.95rem; color: var(--text-main); line-height: 1.5; margin-bottom: 15px;">Tu cuenta fue creada con éxito.</p>
         <div style="background: rgba(56, 189, 248, 0.1); border-left: 4px solid var(--accent); padding: 12px; border-radius: 8px; margin-bottom: 20px; text-align: left;">
-            <p style="font-size: 0.85rem; color: var(--text-dim); line-height: 1.5; margin: 0;">Antes de arrancar te hacemos <b>5 preguntas rápidas</b> para ajustar el cálculo de tu sueldo a tu empresa. Después podés ver la guía completa cuando quieras, tocando el <b>?</b>.</p>
+            <p style="font-size: 0.85rem; color: var(--text-dim); line-height: 1.5; margin: 0;">Antes de arrancar te hacemos <b>5 preguntas rápidas</b> para ajustar el cálculo de tu sueldo a tu empresa. Después podés ver la guía completa cuando quieras, en <b>Más → Guía de uso</b>.</p>
         </div>
         <button onclick="document.getElementById('modal-bienvenida').style.display='none'; window.abrirWizardOnboarding();" style="width: 100%; padding: 14px; border-radius: 12px; background: var(--accent); color: white; border: none; font-weight: bold; cursor: pointer; text-transform: uppercase;">🚀 EMPEZAR</button>
     </div>
@@ -1172,252 +1173,251 @@ body:not(.light-mode) input[type="date"]::-webkit-calendar-picker-indicator{filt
             <p style="background: rgba(56, 189, 248, 0.1); padding: 10px; border-radius: 8px; border-left: 4px solid var(--accent); margin-top: 0;">
                 <b style="color: var(--accent);">⚖️ BASE LEGAL:</b> Ley de Contrato de Trabajo (LCT) + Convenio Colectivo 507/07 UPSRA. Datos precargados: <b>Acta CAESI-UPSRA julio-diciembre 2026</b>, homologada DI-2026-897 (17/07/2026).
             </p>
-            <p style="font-size:0.72rem; color:var(--text-dim); margin:0 0 10px 0;">👇 Tocá cada tema para abrirlo. Buscá el que te sirve, no hace falta leer todo de corrido.</p>
+            <p style="font-size:0.72rem; color:var(--text-dim); margin:0 0 10px 0;">👇 Tocá un tema para abrirlo. No hace falta leer todo de corrido.</p>
 
-            <!-- SECCIÓN 1: CONFIGURACIÓN INICIAL -->
+            <p class="guia-grupo">👋 Para empezar</p>
             <div class="guia-box collapsed">
                 <div class="admin-section-header" onclick="toggleAdminSection(this)">
-                    <h3 style="margin:0 !important; font-size:0.88rem; color: var(--accent);">⚙️ 1. Configurar Valores Iniciales</h3>
+                    <h3 style="margin:0 !important; font-size:0.88rem; color: var(--accent);">🧭 1. Cómo moverte por la app</h3>
                     <span class="admin-section-arrow">▾</span>
                 </div>
                 <div class="admin-section-content">
-                    <b>Datos obligatorios:</b><br>
-                    • <b>Antigüedad:</b> Podés cargar tu <b>fecha de ingreso</b> (opcional) y se calcula sola: el año nuevo cuenta desde el mes en que lo cumplís (ej: ingreso 10/03/2015 → 12 años desde marzo 2027). Si no sabés la fecha, ingresá solo los años (ej: 12) y actualizalos vos cuando cambien. Si cargás la fecha, los años manuales no se usan. Sistema calcula +1% por año sobre el básico.<br>
-                    • <b>Horas base mensuales:</b> Por defecto 200hs. Cambialo solo si tu cronograma es diferente (ej: jornada reducida).<br>
-                    • <b>Preventivo de Crisis:</b> si en tu recibo figuran los renglones "APC L24013", tildá esa opción en Configuración (ver tema 4c). Si no la tildás, el neto te va a dar distinto al del recibo.<br><br>
-                    <b>Opcional — Sobrescribir valores UPSRA:</b><br>
-                    Si tu empresa paga diferente al acta 2026, podés pisar en <b>Configuración</b>: básico, viático, presentismo, nocturnidad, etc. Dejando vacío = vuelve al automático UPSRA.
+                    La app tiene cinco pestañas. Tocá la que quieras o deslizá el dedo hacia los costados.<br><br>
+                    • <b>Inicio:</b> tu sueldo estimado y el avance del mes.<br>
+                    • <b>Guardias:</b> cargás los turnos y ves el historial.<br>
+                    • <b>Mi sueldo:</b> el detalle de cada concepto y tus descuentos.<br>
+                    • <b>Reportes:</b> reporte anual, aguinaldo y comparación con el recibo.<br>
+                    • <b>Más:</b> perfil, licencia, letra, novedades, esta guía y soporte.<br><br>
+                    <b>Cambiar de mes:</b> con las flechas que están a los costados del nombre del mes. Todo lo que ves en Inicio, Guardias y Mi sueldo es de ese mes.
                 </div>
             </div>
 
-            <!-- SECCIÓN 2: REGISTRO DE GUARDIAS -->
             <div class="guia-box collapsed">
                 <div class="admin-section-header" onclick="toggleAdminSection(this)">
-                    <h3 style="margin:0 !important; font-size:0.88rem; color: var(--accent);">🛡️ 2. Registrar un Turno</h3>
+                    <h3 style="margin:0 !important; font-size:0.88rem; color: var(--accent);">⚙️ 2. Valores de cobro</h3>
                     <span class="admin-section-arrow">▾</span>
                 </div>
                 <div class="admin-section-content">
-                    <b>Campos obligatorios:</b><br>
-                    • Fecha (automáticamente detecta si es feriado).<br>
-                    • Horario entrada → salida (ej: 19:00 → 07:00).<br>
-                    • Puesto / Servicio (donde trabajaste).<br>
-                    • <b>Recomendados:</b> son los puestos y horarios que usás siempre. Tocá uno y se carga solo.<br><br>
-                    <b>Cálculos automáticos:</b><br>
-                    • Horas totales del turno.<br>
-                    • <b>Nocturnidad (AEN):</b> suma las horas que caen entre 21:00 y 06:00 hs. Multiplica por tu <b>valor hora real</b> (Básico+Antigüedad+Presentismo) ÷ 1000. Esto es <b>remunerativo</b> — aparece en tu recibo como "Ad.Esp.Nocturnidad AEN".
+                    Es lo primero que hay que completar. Está en <b>Inicio</b> y en <b>Mi sueldo</b>, en el botón <b>Valores de cobro</b>.<br><br>
+                    <b>Obligatorio para poder agendar guardias:</b><br>
+                    • <b>Pago de feriado:</b> doble (100%) u hora y media (50%).<br>
+                    • <b>Feriados puente:</b> si tu empresa te los paga o no.<br>
+                    • <b>¿Estás afiliado a UPSRA?</b> (ver tema 9).<br><br>
+                    <b>Para que el sueldo te dé bien:</b><br>
+                    • <b>Fecha de ingreso:</b> con ella la antigüedad se calcula sola y suma 1% del básico por año. El año nuevo cuenta desde el mes en que lo cumplís. También se usa para el aguinaldo. Si no la sabés, poné los años a mano y actualizalos vos.<br>
+                    • <b>Preventivo de Crisis:</b> tildalo solo si tu recibo trae renglones "APC L24013" (ver tema 10).<br><br>
+                    <b>Valores del recibo (opcional):</b> básico, presentismo, viático y demás ya vienen cargados de la escala UPSRA. Si tu empresa paga distinto, escribí el tuyo. Si lo dejás vacío, sigue la escala.<br><br>
+                    <b>Si cargaste el básico a mano</b> y no coincide con la escala del mes, en Inicio aparece un aviso para elegir: <b>Usar la escala</b> o <b>Dejar el mío</b>.
                 </div>
             </div>
 
-            <!-- SECCIÓN 3: FERIADOS -->
+            <p class="guia-grupo">🛡️ Tus guardias</p>
             <div class="guia-box collapsed">
                 <div class="admin-section-header" onclick="toggleAdminSection(this)">
-                    <h3 style="margin:0 !important; font-size:0.88rem; color: var(--warning);">🚩 3. Feriados y Recargos</h3>
+                    <h3 style="margin:0 !important; font-size:0.88rem; color: var(--accent);">🛡️ 3. Registrar una guardia</h3>
                     <span class="admin-section-arrow">▾</span>
                 </div>
                 <div class="admin-section-content">
-                    <b>Detección automática:</b> Los feriados nacionales de 2026 y 2027 ya están precargados. Al ingresar la fecha del turno, la app detecta sola si cae en feriado.<br><br>
-                    <b>Corte a las 00:00 hs:</b> Si el turno cruza de un día normal a feriado (ej: entrada 19/7 a salida 20/7, siendo 20/7 feriado), solo las horas del 20/7 llevan recargo. Art. 30 LCT.<br><br>
-                    <b>Feriados Puente:</b> los de 2026 son 23/3, 10/7 y 7/12. Los de 2027 se agregan cuando estén confirmados. Ley dice que se pagan doble. En <b>Configuración</b> elegís si tu empresa los reconoce o no — la app ajusta los cálculos.<br><br>
-                    <b>Tipo de recargo:</b> También en <b>Configuración</b>:<br>
-                    • <b>Doble (100% extra)</b> — ley estándar. Hora normal + 100% recargo.<br>
-                    • <b>50% extra</b> — si tu empresa lo paga así, elegí esta opción.
+                    En la pestaña <b>Guardias</b>:<br>
+                    1. Elegí la <b>fecha</b>.<br>
+                    2. Escribí el <b>objetivo</b> (el puesto donde trabajaste).<br>
+                    3. Tocá <b>Entrada</b> y <b>Salida</b> y elegí la hora en el reloj.<br>
+                    4. Tocá <b>Agendar guardia</b>.<br><br>
+                    <b>👆 Puestos y horarios con un toque:</b> debajo aparecen tus puestos y horarios más usados. Tocá uno y se carga solo. Salen de las guardias que ya cargaste, así que al principio no vas a ver ninguno.<br><br>
+                    <b>Sacar un puesto mal escrito:</b> empezá a escribirlo en Objetivo y tocá la ✕ que aparece al lado. Tus guardias ya guardadas no cambian.<br><br>
+                    <b>📴 Sin señal:</b> si ya tenías la app abierta con tu cuenta, podés cargar la guardia igual. Queda guardada en el celular y se sube cuando abrís la app con señal.<br><br>
+                    <b>La app te cuida:</b> no deja cargar dos guardias que se pisan y te pregunta si un turno da 24 horas.
                 </div>
             </div>
 
-            <!-- SECCIÓN 4: VIÁTICOS -->
             <div class="guia-box collapsed">
                 <div class="admin-section-header" onclick="toggleAdminSection(this)">
-                    <h3 style="margin:0 !important; font-size:0.88rem; color: var(--success);">🚗 4. Viáticos — Pago por Día Trabajado</h3>
+                    <h3 style="margin:0 !important; font-size:0.88rem; color: var(--accent);">🌴 4. Vacaciones, licencias, faltas y suspensiones</h3>
                     <span class="admin-section-arrow">▾</span>
                 </div>
                 <div class="admin-section-content">
-                    <b>Cláusula 10ª del Acta UPSRA Jul-Dic 2026:</b> Se paga <b>por cada día efectivamente trabajado</b>. Valor diario fijo:<br>
-                    • Julio: $20.220 | Agosto: $20.580 | Septiembre: $20.960 | Octubre: $21.360 | Nov-Dic: $21.800<br><br>
-                    <b>Regla clave:</b> Si el mes tiene vacaciones o licencias, el viático se paga SOLO por los días que trabajaste, no por el mes completo.<br>
-                    Ej: 14 días de vacaciones + 8 días trabajados = viático por 8 días × $20.960 = $167.680 (en septiembre).<br><br>
-                    <b>Excepciones (mes sin vacaciones):</b> Si trabajaste menos de 25 turnos pero fue por falta de servicios (no por falta tuya), la empresa debe pagarte el mes completo (25 días). Sistema lo calcula automáticamente.<br><br>
-                    <b>No afectan el viático:</b> Licencia, vacaciones (como concepto separado), turnos de 8hs vs 12hs. Cada día = 1 unidad, sin importar la duración.
+                    En el formulario de Guardias, tocá <b>Normal / Sin ausencia</b> y elegí qué pasó ese día. No hace falta poner horario. Cargá un registro por cada día.<br><br>
+                    <b>🌴 Vacaciones:</b> suma el plus vacacional del día, hasta 21 días por año. El viático de ese mes se paga solo por los días trabajados y la meta de horas baja 8 hs por día (con 200 hs base).<br><br>
+                    <b>🏥 Licencia / Carpeta:</b> no descuenta básico ni presentismo. La meta de horas baja lo que dura tu turno promedio. Ej: con turnos de 12 hs, un día de licencia baja la meta de 200 a 188 hs.<br><br>
+                    <b>⚠️ Falta sin aviso:</b> perdés todo el presentismo del mes y se descuenta ese día del básico, la antigüedad, el viático y el adicional no remunerativo.<br><br>
+                    <b>🚫 Suspensión disciplinaria:</b> se descuenta igual que la falta sin aviso.
                 </div>
             </div>
 
-            <!-- SECCIÓN 4B: APORTE SOLIDARIO 2% -->
             <div class="guia-box collapsed">
                 <div class="admin-section-header" onclick="toggleAdminSection(this)">
-                    <h3 style="margin:0 !important; font-size:0.88rem; color: var(--warning);">🏛️ 4b. Aporte Solidario 2% (Cláusula 15ª)</h3>
+                    <h3 style="margin:0 !important; font-size:0.88rem; color: var(--warning);">🚩 5. Feriados y puentes</h3>
                     <span class="admin-section-arrow">▾</span>
                 </div>
                 <div class="admin-section-content">
-                    <b>Retención sobre el básico puro:</b> 2% del sueldo básico de convenio (sin antigüedad, presentismo ni otros adicionales).<br><br>
-                    <b>¿Quién lo paga?</b> El texto del acta (Cláusula 15ª) dice que se retiene a cada trabajador comprendido en el convenio "en concepto de beneficiario de convenio", sin distinguir afiliados. UPSRA aclaró públicamente que alcanza <b>solo a los NO afiliados</b>, y que los afiliados pagan su cuota sindical aparte. La app sigue esa aclaración.<br>
-                    <b>Ojo:</b> lo que manda es tu recibo. Si ahí figura el aporte solidario aunque estés afiliado, elegí "No estoy afiliado" para que el neto coincida.<br><br>
-                    <b>En la app:</b> En <b>Configuración</b> elegís si estás afiliado o no:<br>
-                    • <b>No estoy afiliado</b> = se descuenta el 2%.<br>
-                    • <b>Sí, estoy afiliado</b> = no se descuenta.<br>
-                    • Sin elegir = la app no descuenta nada y no te deja agendar guardias hasta que respondas.<br><br>
-                    <b>Vigencia:</b> Solo julio-diciembre 2026 (homologación 17/07/2026). Fuera de esa ventana, la app no descuenta nada.
+                    Los feriados nacionales de <b>2026 y 2027</b> ya están cargados. Al elegir la fecha, la app detecta sola si es feriado.<br><br>
+                    <b>El corte es a las 00:00 hs:</b> si entrás un día normal y salís en un feriado, solo llevan recargo las horas desde la medianoche. Ej: entrás el 19/7 a las 19:00 y salís el 20/7 a las 07:00, son 7 horas de feriado.<br><br>
+                    <b>Feriados puente:</b> los de 2026 son 23/3, 10/7 y 7/12. Los de 2027 se agregan cuando estén confirmados. Se pagan con recargo solo si en Valores de cobro elegiste <b>Me los pagan</b>.<br><br>
+                    <b>Corregirlo a mano:</b> en el campo <b>Feriado</b> del formulario podés elegir:<br>
+                    • <b>Automático:</b> decide la app. Es lo recomendado.<br>
+                    • <b>Ninguno:</b> ese turno no lleva recargo.<br>
+                    • <b>Feriado el día que ENTRÉ:</b> cuenta hasta la medianoche.<br>
+                    • <b>Feriado el día que SALÍ:</b> cuenta desde la medianoche.<br>
+                    • <b>Ambos días:</b> cuenta el turno completo.
                 </div>
             </div>
 
-            <!-- SECCIÓN 4C: PREVENTIVO DE CRISIS -->
             <div class="guia-box collapsed">
                 <div class="admin-section-header" onclick="toggleAdminSection(this)">
-                    <h3 style="margin:0 !important; font-size:0.88rem; color: var(--warning);">📉 4c. Preventivo de Crisis (APC Ley 24.013)</h3>
+                    <h3 style="margin:0 !important; font-size:0.88rem; color: var(--accent);">📋 6. Historial, editar y borrar</h3>
                     <span class="admin-section-arrow">▾</span>
                 </div>
                 <div class="admin-section-content">
-                    <b>¿Cómo sé si mi empresa lo aplica?</b> En tu recibo aparecen los renglones <b>"APC L24013"</b> (negativo), <b>"APC NR L24013"</b> (positivo) y <b>"DESCUENTO APC L24013"</b>.<br><br>
+                    En <b>Guardias</b>, debajo del formulario, está la lista del mes. Cada guardia muestra:<br>
+                    • La fecha, el puesto y el horario.<br>
+                    • Las horas totales y, con 🌙, las nocturnas.<br>
+                    • Una marca si fue feriado, vacaciones, licencia, falta o suspensión.<br><br>
+                    <b>✎ Editar:</b> abre la guardia en el formulario para corregirla. Para pasarla a otro mes, borrala y cargala de nuevo.<br>
+                    <b>✕ Borrar:</b> te pide confirmación. Hacelo con señal.<br><br>
+                    <b>Ocultar historial de turnos:</b> esconde la lista. Tocalo de nuevo para verla.<br><br>
+                    <b>📄 Reporte del mes:</b> arma un PDF con el detalle turno por turno, para compartir o descargar. Sale con tu nombre, que se carga en <b>Más → Mi perfil y licencia</b>.
+                </div>
+            </div>
+
+            <div class="guia-box collapsed">
+                <div class="admin-section-header" onclick="toggleAdminSection(this)">
+                    <h3 style="margin:0 !important; font-size:0.88rem; color: var(--success);">📅 7. Calendario y contador de vacaciones</h3>
+                    <span class="admin-section-arrow">▾</span>
+                </div>
+                <div class="admin-section-content">
+                    Tocá el botón del calendario, al lado del nombre del mes.<br><br>
+                    <b>Colores:</b><br>
+                    • 🔵 <b>Celeste:</b> día trabajado, con las horas.<br>
+                    • ⚪ <b>Gris claro:</b> franco (sin guardia cargada).<br>
+                    • 🟢 <b>Verde:</b> vacaciones.<br>
+                    • 🟣 <b>Violeta:</b> licencia.<br>
+                    • 🔴 <b>Rojo:</b> falta.<br>
+                    • ⚫ <b>Gris oscuro:</b> suspensión.<br>
+                    • 🟠 <b>Puntito naranja:</b> feriado. El día de hoy tiene un borde celeste.<br><br>
+                    <b>Tocá un día</b> para editar la guardia o, si está vacío, para agendar una en esa fecha.<br><br>
+                    <b>🏖️ Vacaciones del año:</b> muestra los días que ya te tomaste, los que te quedan y cuántos todavía generan plus. Los días que te corresponden salen de tu antigüedad al 31/12: 14 hasta 5 años justos, 21 si ya los pasaste, 28 con más de 10 y 35 con más de 20.<br>
+                    <i>Cargá cada día de vacaciones, también los francos y feriados del período, para que la cuenta sea exacta.</i>
+                </div>
+            </div>
+
+            <p class="guia-grupo">💵 Tu sueldo</p>
+            <div class="guia-box collapsed">
+                <div class="admin-section-header" onclick="toggleAdminSection(this)">
+                    <h3 style="margin:0 !important; font-size:0.88rem; color: var(--success);">💵 8. Cómo se calcula tu sueldo</h3>
+                    <span class="admin-section-arrow">▾</span>
+                </div>
+                <div class="admin-section-content">
+                    En <b>Mi sueldo</b> ves el desglose completo: lo remunerativo, lo no remunerativo y los descuentos.<br><br>
+                    <b>Lo que se suma:</b><br>
+                    • <b>Nocturnidad:</b> las horas entre las 21:00 y las 06:00. Cada una vale (básico + antigüedad + presentismo) ÷ 1000.<br>
+                    • <b>Horas extra:</b> las que pasan la meta del mes (200 hs, salvo que la cambies), con 50% de recargo.<br>
+                    • <b>Feriados:</b> las horas trabajadas en feriado, con el recargo que elegiste.<br>
+                    • <b>Plus vacacional:</b> el valor diario del acta por cada día de vacaciones, hasta 21 por año. El conteo arranca de cero en enero.<br>
+                    • <b>Viático:</b> valor diario del acta × 25. Por día: julio $20.220, agosto $20.580, septiembre $20.960, octubre $21.360, noviembre y diciembre $21.800.<br><br>
+                    <b>Cuándo baja el viático:</b> por faltas sin aviso y suspensiones, que descuentan esos días. En un mes con vacaciones se paga solo por los días trabajados: 8 días en septiembre son 8 × $20.960 = $167.680. Trabajar menos turnos porque no te asignaron servicios no lo baja.<br><br>
+                    <b>Garantizado o en mano:</b> hasta completar la meta ves el sueldo <b>garantizado</b>, el que te corresponde con el mes completo. Cuando la completás pasa a <b>neto en mano (estimado)</b>.<br><br>
+                    <b>En Inicio</b> tenés los días de servicio, las horas totales, nocturnas y de feriado, y una barra con el progreso del mes.<br><br>
+                    <b>Si todavía no salió la escala del mes,</b> la app usa los últimos valores conocidos y te lo avisa en Mi sueldo.
+                </div>
+            </div>
+
+            <div class="guia-box collapsed">
+                <div class="admin-section-header" onclick="toggleAdminSection(this)">
+                    <h3 style="margin:0 !important; font-size:0.88rem; color: var(--warning);">🏛️ 9. Aporte Solidario 2%</h3>
+                    <span class="admin-section-arrow">▾</span>
+                </div>
+                <div class="admin-section-content">
+                    Es el 2% del sueldo básico, sin antigüedad ni adicionales (Cláusula 15ª del acta). Según aclaró UPSRA, lo pagan <b>solo los no afiliados</b>.<br><br>
+                    En <b>Valores de cobro</b> elegís:<br>
+                    • <b>No estoy afiliado:</b> se descuenta el 2%.<br>
+                    • <b>Sí, estoy afiliado:</b> no se descuenta.<br><br>
+                    <b>Ojo:</b> lo que manda es tu recibo. Si el aporte figura aunque estés afiliado, elegí "No estoy afiliado" para que el neto coincida.<br><br>
+                    <b>Vigencia:</b> de julio a diciembre de 2026. Fuera de esos meses la app no lo descuenta.
+                </div>
+            </div>
+
+            <div class="guia-box collapsed">
+                <div class="admin-section-header" onclick="toggleAdminSection(this)">
+                    <h3 style="margin:0 !important; font-size:0.88rem; color: var(--warning);">📉 10. Preventivo de Crisis (APC Ley 24.013)</h3>
+                    <span class="admin-section-arrow">▾</span>
+                </div>
+                <div class="admin-section-content">
+                    <b>¿Cómo sé si mi empresa lo aplica?</b> En tu recibo aparecen los renglones <b>"APC L24013"</b>, <b>"APC NR L24013"</b> y <b>"DESCUENTO APC L24013"</b>.<br><br>
+                    <b>En la app:</b> tildá <b>Mi empresa tiene Preventivo de Crisis</b> en Valores de cobro. Se aplica a todos los meses que mires y aparece un aviso en Mi sueldo.<br><br>
                     <b>Cómo se liquida:</b><br>
                     • El <b>75%</b> de tu remunerativo pasa a no remunerativo.<br>
-                    • Jubilación (11%) y Ley 19032 (3%) se descuentan solo sobre el <b>25%</b> que queda remunerativo.<br>
-                    • Obra social (3%) va sobre el remunerativo completo más la suma no remunerativa del acta.<br>
-                    • A la parte trasladada se le descuenta un <b>14%</b> aparte (renglón "DESCUENTO APC").<br><br>
-                    <b>En la app:</b> en <b>Configuración</b> tildá <b>"Mi empresa tiene Preventivo de Crisis"</b>. Con eso el neto se calcula igual que en tu recibo. Destildado = cálculo normal. Se aplica a todos los meses que mires, y cuando está activo aparece un aviso en la tarjeta del sueldo.<br><br>
-                    <b>En "Comparar con Recibo":</b> el "Sueldo bruto" del recibo ya viene con el descuento APC restado. La app lo tiene en cuenta si tenés la opción tildada.<br><br>
-                    <b>Ojo:</b> la app replica cómo te lo liquida la empresa. Si tenés dudas de si corresponde así, consultá el acuerdo homologado con UPSRA o tu delegado.
-                </div>
-            </div>
-
-            <!-- SECCIÓN 5: LICENCIAS, VACACIONES Y FALTAS -->
-            <div class="guia-box collapsed">
-                <div class="admin-section-header" onclick="toggleAdminSection(this)">
-                    <h3 style="margin:0 !important; font-size:0.88rem; color: var(--accent);">🏥 5. Licencias, Vacaciones y Ausencias</h3>
-                    <span class="admin-section-arrow">▾</span>
-                </div>
-                <div class="admin-section-content">
-                    <b>Licencia Médica / Justificada:</b><br>
-                    • No descuenta del sueldo básico ni viático. Solo reduce tu meta mensual de horas proporcionalmente. Ej: 1 licencia en mes de 20 días útiles → meta baja de 200hs a 190hs.<br><br>
-                    <b>Vacaciones (Art. 155 LCT + Cláusula 13ª Acta):</b><br>
-                    • <b>Plus Vacacional:</b> se paga por cada día de vacaciones gozadas, hasta máximo 21 días por año. Monto: tu base habitual (Básico+Antigüedad+Presentismo) ÷ 25.<br>
-                    • <b>Tope de 21 días:</b> a partir del día 22, ya no suma plus vacacional. El conteo se arrastra entre meses (ej: 15 días en febrero + 10 en marzo = cuenta hacia el tope; en enero el conteo arranca de cero, es por año calendario).<br>
-                    • <b>Viático durante vacaciones:</b> se paga solo por los días trabajados (no es día trabajado = no cobra viático). Ej: 14 vac + 8 días trabajados = viático por 8 días.<br><br>
-                    <b>Falta Sin Aviso:</b><br>
-                    • Penalización completa: pierde 100% del presentismo del mes y se descuenta el valor de ese día del básico. Una sola falta en el mes aplica esto.
-                </div>
-            </div>
-
-            <!-- SECCIÓN 6: BARRAS DE PROGRESO -->
-            <div class="guia-box collapsed">
-                <div class="admin-section-header" onclick="toggleAdminSection(this)">
-                    <h3 style="margin:0 !important; font-size:0.88rem; color: var(--accent);">📊 6. Entender las Barras de Progreso</h3>
-                    <span class="admin-section-arrow">▾</span>
-                </div>
-                <div class="admin-section-content">
-                    En la pestaña <b>Inicio</b> ves el avance del mes:<br>
-                    • <b>Horas totales:</b> Suma todas tus horas vs. la meta (por defecto 200).<br>
-                    • <b>Horas nocturnas:</b> Horas entre 21-06 hs (para tu referencia).<br>
-                    • <b>Horas de feriado:</b> Horas con recargo (para tu referencia).<br><br>
-                    Cuando completás la meta, el sueldo mostrado pasa de <b>"Garantizado (mes completo)"</b> a <b>"Estimado neto"</b> incluyendo extras y nocturnidad real.
-                </div>
-            </div>
-
-            <!-- SECCIÓN 7: SELECTOR DE ESTADO FERIADO -->
-            <div class="guia-box collapsed">
-                <div class="admin-section-header" onclick="toggleAdminSection(this)">
-                    <h3 style="margin:0 !important; font-size:0.88rem; color: var(--warning);">🔀 7. Selector de Estado Feriado</h3>
-                    <span class="admin-section-arrow">▾</span>
-                </div>
-                <div class="admin-section-content">
-                    Al registrar un turno, elige cómo se procesa ese día. <b>Automático</b> (por defecto) detecta si es feriado. Tres opciones:<br><br>
-                    Si necesitás corregirlo, podés ponerlo manual con estas opciones:<br><br>
-                    <div style="display: flex; flex-direction: column; gap: 6px; margin-top: 4px;">
-                        <div style="background: rgba(30,41,59,0.7); padding: 7px 10px; border-radius: 8px;">
-                            🟢 <b>Automático</b> — la app decide sola. Recomendado para el 99% de los casos.
-                        </div>
-                        <div style="background: rgba(30,41,59,0.7); padding: 7px 10px; border-radius: 8px;">
-                            🔴 <b>Entrada en feriado</b> — el día que arrancaste el turno es feriado.
-                        </div>
-                        <div style="background: rgba(30,41,59,0.7); padding: 7px 10px; border-radius: 8px;">
-                            🔴 <b>Salida en feriado</b> — cruzaste la medianoche y saliste en un día feriado.
-                        </div>
-                        <div style="background: rgba(30,41,59,0.7); padding: 7px 10px; border-radius: 8px;">
-                            🔴 <b>Ambos</b> — entraste y saliste en feriado (turno completo en día feriado).
-                        </div>
-                        <div style="background: rgba(30,41,59,0.7); padding: 7px 10px; border-radius: 8px;">
-                            ⚪ <b>No es feriado</b> — para anular una detección automática incorrecta.
-                        </div>
-                    </div>
-                    <div style="background: rgba(30,41,59,0.5); padding: 8px 10px; border-radius: 8px; margin-top: 10px; font-size: 0.8rem; color: var(--text-dim);">
-                        💡 <i>El corte siempre es exacto a las 00:00 hs. Si marcás "Salida en feriado" y salís a las 07:00 am, solo esas 7 horas se pagan con recargo.</i>
-                    </div>
-                </div>
-            </div>
-
-            <!-- SECCIÓN 8: TILDES AL REGISTRAR UN TURNO -->
-            <div class="guia-box collapsed">
-                <div class="admin-section-header" onclick="toggleAdminSection(this)">
-                    <h3 style="margin:0 !important; font-size:0.88rem; color: var(--accent);">✅ 8. Tildes Especiales del Turno</h3>
-                    <span class="admin-section-arrow">▾</span>
-                </div>
-                <div class="admin-section-content">
-                    Al registrar un turno, tres opciones especiales cambian su liquidación:<br><br>
-                    <b>🌴 Vacaciones:</b> Suma el plus vacacional de ese día (base habitual ÷ 25). Hasta máximo 21 días por año.<br><br>
-                    <b>🏥 Licencia/Carpeta Médica:</b> No descuenta del básico ni viático, solo reduce tu meta mensual de horas proporcionalmente. Ej: 1 licencia en 20 días útiles = meta baja 10 horas.<br><br>
-                    <b>⚠️ Falta Sin Aviso:</b> Penalización total: pierde 100% del presentismo del mes + se descuenta el valor de ese día del básico. Una sola falta en el mes aplica esto.
-                </div>
-            </div>
-
-            <!-- SECCIÓN 9: LECTURA DEL HISTORIAL -->
-            <div class="guia-box collapsed">
-                <div class="admin-section-header" onclick="toggleAdminSection(this)">
-                    <h3 style="margin:0 !important; font-size:0.88rem; color: var(--accent);">📋 9. Lectura del Historial</h3>
-                    <span class="admin-section-arrow">▾</span>
-                </div>
-                <div class="admin-section-content">
-                    Cada turno muestra:<br><br>
-                    <b>📅 Fecha + Horario:</b> Día y rango (ej: 19:00 a 07:00).<br>
-                    <b>⏱️ Xhs (grande):</b> Horas totales del turno (cuenta para tu meta).<br>
-                    <b>🌙 Xh nocturnas:</b> Horas entre 21-06 hs (para calcular plus nocturno).<br>
-                    <b>🚩 Xh feriado:</b> Horas con recargo (solo si hay feriado ese día).<br><br>
-                    <b>Badges (marcas especiales):</b><br>
-                    🌴 Vacaciones · 🏥 Licencia · ⚠️ Falta s/ aviso · ✎ Editar · ✕ Borrar<br><br>
-                    Los totales del mes se ven en la pestaña <b>Inicio</b>.
+                    • Jubilación (11%) y Ley 19032 (3%) se descuentan sobre el <b>25%</b> que queda.<br>
+                    • Obra social (3%) va sobre el remunerativo completo más la suma no remunerativa.<br>
+                    • A la parte trasladada se le descuenta un <b>14%</b> aparte ("DESCUENTO APC").<br><br>
+                    <b>Ojo:</b> la app replica cómo lo liquida la empresa. Si dudás de que corresponda, consultá con UPSRA o tu delegado.
                 </div>
             </div>
 
             <div class="guia-box collapsed">
                 <div class="admin-section-header" onclick="toggleAdminSection(this)">
-                    <h3 style="margin:0 !important; font-size:0.88rem; color: var(--success);">📅 10. Calendario y Contador de Vacaciones</h3>
+                    <h3 style="margin:0 !important; font-size:0.88rem; color: var(--accent);">➖ 11. Descuentos propios</h3>
                     <span class="admin-section-arrow">▾</span>
                 </div>
                 <div class="admin-section-content">
-                    Tocá el botón <b>📅</b> que está al lado del selector de mes y se abre el calendario del mes que estás viendo.<br><br>
-                    <b>Colores de cada día:</b><br>
-                    • 🟦 <b>Azul:</b> día trabajado (muestra las horas).<br>
-                    • ⬜ <b>Gris:</b> franco (día sin guardia cargada).<br>
-                    • 🟢 <b>Verde:</b> vacaciones · 🟣 <b>Violeta:</b> licencia · 🔴 <b>Rojo:</b> falta · ⚫ <b>Gris oscuro:</b> suspensión.<br>
-                    • 🟠 <b>Punto naranja:</b> feriado. El día de hoy tiene un contorno celeste.<br><br>
-                    <b>Tocar un día:</b> si ya tiene una guardia, se abre para editarla; si está vacío, te precarga esa fecha en el formulario para agendar.<br><br>
-                    <b>🏖️ Contador de vacaciones del año:</b><br>
-                    • <b>Días gozados:</b> los cargados como vacaciones hasta hoy. Los de fechas futuras figuran como <i>agendados</i> y ya se descuentan de los que te quedan.<br>
-                    • <b>Días que te quedan:</b> según tu antigüedad al 31/12 (LCT art. 150, días corridos): 14 hasta 5 años justos · 21 si ya los pasaste · 28 con más de 10 · 35 con más de 20.<br>
-                    • <b>Aún generan plus:</b> cuántos días más cobran adicional vacacional hasta el tope de 21 (Cláusula 13ª).<br>
-                    <i>Para que el conteo sea exacto, cargá cada día de vacaciones (también francos y feriados dentro del período). Es una referencia: puede variar por tu fecha de ingreso y los días trabajados en el año.</i>
+                    Para adelantos, cuotas de préstamos, embargos u otros descuentos que solo tenés vos.<br><br>
+                    1. Entrá a <b>Mi sueldo</b>, en el mes en que empieza el descuento.<br>
+                    2. Tocá <b>+ Agregar descuento</b>.<br>
+                    3. Elegí qué es, el monto por mes y si va <b>solo este mes</b>, <b>en cuotas</b> o <b>todos los meses</b>.<br><br>
+                    Se resta del neto y figura en el desglose. Si es en cuotas, te muestra por cuál vas.<br><br>
+                    <b>Para sacarlo</b>, tocá la ✕. Los meses anteriores conservan su descuento.
+                </div>
+            </div>
+
+            <p class="guia-grupo">📊 Reportes y reclamos</p>
+            <div class="guia-box collapsed">
+                <div class="admin-section-header" onclick="toggleAdminSection(this)">
+                    <h3 style="margin:0 !important; font-size:0.88rem; color: var(--warning);">📋 12. Comparar con recibo y PDF de reclamo</h3>
+                    <span class="admin-section-arrow">▾</span>
+                </div>
+                <div class="admin-section-content">
+                    En <b>Reportes → Comparar con recibo</b>:<br>
+                    1. Elegí el mes y copiá los importes de tu recibo.<br>
+                    2. Cargá también el <b>Total Bruto</b>, así entran las horas extra y los feriados.<br>
+                    3. Tocá <b>Comparar</b>. Con ✅ coincide y con ⚠️ hay una diferencia de $500 o más.<br><br>
+                    <b>📄 PDF de reclamo:</b> si el recibo paga de menos, aparece este botón. Arma un PDF con lo que falta y los turnos del mes, para compartir o descargar. Los campos que dejes vacíos no se detallan.<br><br>
+                    <b>Antes de reclamar,</b> revisá que estén cargadas todas tus guardias del mes y que tus Valores de cobro sean correctos.<br><br>
+                    Cada comparación queda en <b>Ver Historial Guardado</b>.
                 </div>
             </div>
 
             <div class="guia-box collapsed">
                 <div class="admin-section-header" onclick="toggleAdminSection(this)">
-                    <h3 style="margin:0 !important; font-size:0.88rem; color: #8b5cf6;">🛠️ 11. Más Herramientas, Reportes y Perfil</h3>
+                    <h3 style="margin:0 !important; font-size:0.88rem; color: var(--success);">🎁 13. Aguinaldo y reporte anual</h3>
                     <span class="admin-section-arrow">▾</span>
                 </div>
                 <div class="admin-section-content">
-                    <b>📄 Reporte del mes:</b> en <b>Guardias</b>, genera el PDF del mes que estás viendo, para compartir o guardar.<br><br>
-                    <b>📊 En la pestaña Reportes:</b><br>
-                    • <b>🎁 Aguinaldo (SAC):</b> calcula el 50% de tu mejor remuneración del semestre (no incluye viático ni no remunerativo).<br>
-                    • <b>📋 Comparar con Recibo:</b> cargás los valores de tu recibo real y la app los contrasta con lo que calculó para ese mes. Te marca diferencias; guarda un historial de comparaciones. Si el recibo paga de menos, aparece el botón <b>PDF de reclamo</b> con el detalle de lo que falta y los turnos del mes, para compartir o descargar.<br>
-                    • <b>📄 Reporte Anual:</b> PDF con el resumen mensual y el detalle de todos tus turnos del año, como respaldo.<br><br>
-                    <b>👁 Historial:</b> el botón "Ocultar historial de turnos" achica la pantalla cuando no lo necesitás.<br><br>
-                    <b>➖ Descuentos propios:</b> en <b>Mi sueldo</b>, cargá adelantos, préstamos o embargos y se restan de tu neto.<br><br>
-                    <b>👁 Ocultar montos:</b> el ojito que está al lado del sueldo tapa los montos en las pantallas principales. Tocalo de nuevo para verlo.<br><br>
-                    <b>🔠 Letra más grande:</b> se activa en la pestaña <b>Más</b>.<br><br>
-                    <b>👤 Tu nombre:</b> el que sale en los reportes se cambia en <b>Más → Mi perfil y licencia</b>.<br><br>
-                    <b>🆕 Novedades:</b> los últimos cambios de la app quedan en la pestaña <b>Más</b>.<br><br>
-                    <b>🛠️ Soporte:</b> en la pestaña <b>Más</b>, por WhatsApp.
+                    <b>🎁 Aguinaldo (SAC):</b> en <b>Reportes</b>, elegí el semestre y el año. Calcula el 50% de tu mejor remuneración del semestre y te muestra el bruto, los descuentos y el neto.<br>
+                    • Incluye básico, antigüedad, presentismo, nocturnidad, feriados y horas extra.<br>
+                    • No incluye viático, adicional no remunerativo ni plus vacacional.<br>
+                    • Si entraste a trabajar durante el semestre, es proporcional. Para eso tiene que estar cargada tu <b>fecha de ingreso</b>.<br><br>
+                    <b>📄 Reporte anual:</b> un PDF con el resumen de cada mes y todos tus turnos del año. Sirve como respaldo.
+                </div>
+            </div>
+
+            <p class="guia-grupo">🛠️ Ajustes y ayuda</p>
+            <div class="guia-box collapsed">
+                <div class="admin-section-header" onclick="toggleAdminSection(this)">
+                    <h3 style="margin:0 !important; font-size:0.88rem; color: #8b5cf6;">👁️ 14. Ocultar montos, letra grande y más</h3>
+                    <span class="admin-section-arrow">▾</span>
+                </div>
+                <div class="admin-section-content">
+                    <b>👁️ Ocultar montos:</b> tocá el ojito que está al lado del sueldo, en Inicio o en Mi sueldo. Tocalo de nuevo para verlos.<br><br>
+                    <b>🔠 Letra más grande:</b> en la pestaña <b>Más</b>. Se activa y se desactiva con un toque.<br><br>
+                    <b>🌙 Modo claro u oscuro:</b> con el botón de arriba a la derecha.<br><br>
+                    <b>👤 Mi perfil y licencia:</b> en <b>Más</b>. Ahí cambiás el nombre que sale en los reportes, ves tu licencia, la renovás y cambiás la contraseña.<br><br>
+                    <b>🆕 Novedades:</b> en <b>Más</b> quedan los últimos cambios de la app.<br><br>
+                    <b>📲 Recomendar la app:</b> en <b>Más</b>. Le manda a un compañero, por WhatsApp, el enlace para instalarla en Android y el de la web, que también sirve en iPhone.<br><br>
+                    <b>🛠️ Soporte técnico:</b> en <b>Más</b>, por WhatsApp.
                 </div>
             </div>
 
             <p style="font-size: 0.75rem; color: var(--text-dim); border-top: 1px solid var(--border); margin-top: 15px; padding-top: 10px;">
-                * Los cálculos son simulaciones precisas para control personal frente al recibo oficial.
+                * Los cálculos son estimaciones para tu control personal. No reemplazan al recibo oficial.
             </p>
         </div>
         
@@ -1851,7 +1851,7 @@ body:not(.light-mode) input[type="date"]::-webkit-calendar-picker-indicator{filt
 <button type="button" class="menu-row" onclick="abrirModalPerfil()" ><span class="menu-row-in"><span class="mr-ico"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.8"/><path d="M4.5 20a7.5 7.5 0 0115 0"/></svg></span><span class="mr-txt"><b>Mi perfil y licencia</b><small>Tu nombre, la licencia y la contraseña</small></span><span class="mr-chev"><svg class="ico sm" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></span></button>
 <button type="button" class="menu-row" onclick="alternarLetra()" ><span class="menu-row-in"><span class="mr-ico"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18L8 6l5 12M4.7 14h6.6M15 18l3-7 3 7M16 15.7h4"/></svg></span><span class="mr-txt"><b>Letra más grande</b><small id="estado-letra"></small></span><span class="mr-chev"><svg class="ico sm" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></span></button>
 <button type="button" class="menu-row" onclick="abrirNovedades()" ><span class="menu-row-in"><span class="mr-ico"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l2.3 5 5.2.6-3.9 3.6 1.1 5.3L12 15.8l-4.7 2.7 1.1-5.3-3.9-3.6 5.2-.6z"/></svg></span><span class="mr-txt"><b>Novedades</b><small>Los últimos cambios de la app</small></span><span class="mr-chev"><svg class="ico sm" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></span></button>
-<button type="button" class="menu-row" onclick="abrirModalAyuda()" ><span class="menu-row-in"><span class="mr-ico"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.5 2.5 0 114 2c-.9.6-1.6 1.1-1.6 2.2M12 17h.01"/></svg></span><span class="mr-txt"><b>Guía de uso</b><small>Cómo se calcula cada concepto</small></span><span class="mr-chev"><svg class="ico sm" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></span></button>
+<button type="button" class="menu-row" onclick="abrirModalAyuda()" ><span class="menu-row-in"><span class="mr-ico"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.5 2.5 0 114 2c-.9.6-1.6 1.1-1.6 2.2M12 17h.01"/></svg></span><span class="mr-txt"><b>Guía de uso</b><small>Cómo usar la app y cómo se calcula tu sueldo</small></span><span class="mr-chev"><svg class="ico sm" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></span></button>
             <button type="button" id="btn-admin-access" class="menu-row" onclick="abrirAdmin()"><span class="menu-row-in"><span class="mr-ico"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7L12 3z"/></svg></span><span class="mr-txt"><b>Panel de administración</b><small>Usuarios, licencias, paritarias y feriados</small></span><span class="mr-chev"><svg class="ico sm" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></span></button>
 <a class="menu-row" href="https://wa.me/?text=Te%20recomiendo%20Control%20Vig%C3%ADa%2C%20la%20app%20para%20vigiladores%20%F0%9F%91%AE%0A%E2%9C%85%20Carg%C3%A1s%20tus%20guardias%20en%20segundos%0A%E2%9C%85%20Calcula%20tu%20sueldo%20con%20nocturnas%2C%20extras%20y%20feriados%0A%E2%9C%85%20Aguinaldo%20y%20vacaciones%0A%E2%9C%85%20Compara%20tu%20recibo%20y%20te%20arma%20el%20PDF%20de%20reclamo%20si%20te%20pagaron%20de%20menos%0A%E2%9C%85%20Descuentos%2C%20reportes%20en%20PDF%20%C2%A1y%20mucho%20m%C3%A1s%21%0A%0AAndroid%2C%20descarg%C3%A1%20la%20app%3A%0Ahttps%3A%2F%2Fcontrol-vigia.pages.dev%2Fcontrol-vigia.apk%0A%0A%C2%BFNo%20quer%C3%A9s%20instalar%20nada%20o%20ten%C3%A9s%20iPhone%3F%20Usala%20desde%20la%20web%3A%0Ahttps%3A%2F%2Fcontrol-vigia.pages.dev%2F" target="_blank" rel="noopener" ><span class="menu-row-in"><span class="mr-ico"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.7l7.4-4.3M8.3 13.3l7.4 4.3"/></svg></span><span class="mr-txt"><b>Recomendar la app</b><small>Por WhatsApp, para instalar o usar en la web</small></span><span class="mr-chev"><svg class="ico sm" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></span></a>
 <a class="menu-row" href="https://wa.me/5491135654094?text=Hola!%20Tengo%20una%20consulta%20sobre%20mi%20cuenta%20de%20Control%20Vigía" target="_blank" rel="noopener" ><span class="menu-row-in"><span class="mr-ico"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6a2 2 0 012-2h12a2 2 0 012 2v9a2 2 0 01-2 2H10l-5 4v-4H6a2 2 0 01-2-2V6z"/></svg></span><span class="mr-txt"><b>Soporte técnico</b><small>Escribinos por WhatsApp</small></span><span class="mr-chev"><svg class="ico sm" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></span></a>
@@ -4198,7 +4198,8 @@ async function cargarDatosNube() {
     // Para sumar algo a una entrada ya publicada y que se vuelva a mostrar entera, actualizar su "desde".
     // "desde" es la fecha y hora de publicación: quien creó su cuenta después no la ve al entrar.
     const NOVEDADES = [
-        { desde: '2026-12-27T16:02:00Z', titulo: 'Diciembre de 2026', items: [
+        { desde: '2026-12-27T20:15:00Z', titulo: 'Diciembre de 2026', items: [
+            ['📖', 'Guía de uso renovada', 'En la pestaña Más, con todas las opciones nuevas explicadas por tema.'],
             ['📲', 'Recomendá la app', 'En la pestaña Más, mandásela a un compañero por WhatsApp. Puede instalarla o usarla desde la web.'],
             ['📍', 'Puestos con un toque', 'En Guardias, tocá uno de tus puestos de siempre y se carga solo.'],
             ['⏱️', 'Horarios recomendados', 'En Guardias, tocá uno de tus horarios de siempre y se cargan la entrada y la salida.'],
