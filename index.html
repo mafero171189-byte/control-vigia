@@ -2000,7 +2000,7 @@ body.light-mode #admin-container .admin-section-header h3,body.light-mode #admin
             <div id="admin-aviso-feriados-anio" style="display:none; margin-top:10px; padding:10px 12px; background:rgba(245,158,11,0.12); border:1px solid var(--warning); border-radius:10px; font-size:0.72rem; color:var(--warning); line-height:1.45;"></div>
             <div id="admin-lista-feriados" style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; background: rgba(0,0,0,0.2); padding: 12px; border-radius: 12px; border: 1px solid var(--border); min-height: 50px;"></div>
             <button class="btn-msg" style="margin-top:15px; background: var(--success);" onclick="guardarFeriadosGlobal()">💾 GUARDAR CALENDARIO GLOBAL</button>
-            <button class="btn-msg" style="margin-top:8px; background: rgba(56,189,248,0.15); color: var(--accent); border: 1px solid var(--accent);" onclick="resetearFeriados2026()">🔄 RESETEAR A FERIADOS OFICIALES 2026</button>
+            <button class="btn-msg" style="margin-top:8px; background: rgba(56,189,248,0.15); color: var(--accent); border: 1px solid var(--accent);" onclick="resetearFeriadosOficiales()">🔄 RESETEAR A FERIADOS OFICIALES 2026 Y 2027</button>
         </div>
     </div>
 
@@ -2079,6 +2079,32 @@ body.light-mode #admin-container .admin-section-header h3,body.light-mode #admin
         "2026-12-08", // Inmaculada Concepción de María
         "2026-12-25"  // Navidad
     ];
+    // Feriados Argentina 2027 confirmados (Ley 27.399) + Día del Vigilador.
+    // Al 27/12/2026 faltaban definir los puentes turísticos y si el 20/11 (sábado) se traslada:
+    // cuando salgan, se agregan desde el panel de administrador.
+    const FERIADOS_2027 = [
+        "2027-01-01", // Año Nuevo
+        "2027-02-08", // Carnaval (lunes)
+        "2027-02-09", // Carnaval (martes)
+        "2027-03-24", // Día Nacional de la Memoria
+        "2027-03-26", // Viernes Santo
+        "2027-04-02", // Día del Veterano/Malvinas
+        "2027-04-25", // 🛡️ Día del Vigilador Privado
+        "2027-05-01", // Día del Trabajador
+        "2027-05-25", // Día de la Revolución de Mayo
+        "2027-06-20", // Paso a la Inmortalidad del Gral. Belgrano
+        "2027-06-21", // Güemes (trasladado del 17/6)
+        "2027-07-09", // Día de la Independencia
+        "2027-08-16", // San Martín (trasladado del 17/8)
+        "2027-10-11", // Día del Respeto a la Diversidad Cultural (trasladado del 12/10)
+        "2027-12-08", // Inmaculada Concepción de María
+        "2027-12-25"  // Navidad
+    ];
+    const FERIADOS_OFICIALES = [...FERIADOS_2026, ...FERIADOS_2027];
+    // La lista guardada en la base manda. Solo si no tiene ninguna fecha de 2027 se suman las
+    // confirmadas, así funcionan para todos sin que el admin tenga que cargarlas una por una.
+    const completarFeriados2027 = (lista) =>
+        lista.some(f => String(f).startsWith('2027-')) ? lista : [...lista, ...FERIADOS_2027].sort();
     window.feriadosGlobales = [];
 
     window.detectarFeriadoAutomatico = function() {
@@ -3603,12 +3629,12 @@ window.formatearEnlaces = function(texto) {
             window.showToast("⚠️ Error de permisos", "danger");
         }
     };
-    window.resetearFeriados2026 = async function() {
-        window.feriadosGlobales = [...FERIADOS_2026];
+    window.resetearFeriadosOficiales = async function() {
+        window.feriadosGlobales = [...FERIADOS_OFICIALES];
         window.renderizarFeriadosAdmin();
         try {
-            await setDoc(doc(db, "global", "feriados"), { lista: FERIADOS_2026 });
-            window.showToast("✅ Feriados 2026 oficiales cargados (" + FERIADOS_2026.length + " fechas)");
+            await setDoc(doc(db, "global", "feriados"), { lista: FERIADOS_OFICIALES });
+            window.showToast("✅ Feriados oficiales 2026 y 2027 cargados (" + FERIADOS_OFICIALES.length + " fechas)");
         } catch (e) {
             window.showToast("⚠️ Error al guardar", "danger");
         }
@@ -3648,6 +3674,17 @@ window.formatearEnlaces = function(texto) {
         const mes = document.getElementById('admin-upsra-mes').value;
         const clave = `${anio}-${mes}`;
         const btn = document.getElementById('btn-guardar-upsra');
+        // Un campo vacío se guardaba como $0 para todos los usuarios. Si falta alguno, avisamos y no
+        // guardamos nada. Un 0 escrito a propósito sí vale (ej: un mes sin suma no remunerativa).
+        const campos = [['b', 'Básico'], ['p', 'Presentismo'], ['v', 'Viáticos'], ['nr', 'No Remunerativo'], ['vac', 'Plus Vacacional']];
+        const faltan = campos.filter(([id]) => {
+            const n = parseFloat(document.getElementById('admin-upsra-' + id).value);
+            return isNaN(n) || n < 0;
+        });
+        if (faltan.length > 0) {
+            document.getElementById('admin-upsra-' + faltan[0][0]).focus();
+            return window.showToast("⚠️ No se guardó. Completá: " + faltan.map(c => c[1]).join(', '), "danger");
+        }
         btn.innerText = "Guardando...";
         const b = parseFloat(document.getElementById('admin-upsra-b').value) || 0;
         const p = parseFloat(document.getElementById('admin-upsra-p').value) || 0;
@@ -3908,13 +3945,13 @@ async function cargarDatosNube() {
                 // todos los feriados y guardaba, se le volvían a escribir los de 2026 solos.
                 const tieneLista = docSnap.exists() && Array.isArray(docSnap.data().lista);
                 if (tieneLista) {
-                    window.feriadosGlobales = docSnap.data().lista;
+                    window.feriadosGlobales = completarFeriados2027(docSnap.data().lista);
                 } else {
-                    // Primera vez: auto-sembramos la base con los feriados 2026 oficiales
-                    window.feriadosGlobales = [...FERIADOS_2026];
+                    // Primera vez: auto-sembramos la base con los feriados oficiales
+                    window.feriadosGlobales = [...FERIADOS_OFICIALES];
                     try {
-                        await setDoc(doc(db, "global", "feriados"), { lista: FERIADOS_2026 });
-                        console.log("Feriados 2026 inicializados en Firebase.");
+                        await setDoc(doc(db, "global", "feriados"), { lista: FERIADOS_OFICIALES });
+                        console.log("Feriados oficiales inicializados en Firebase.");
                     } catch(e) { /* Sin permisos (usuario normal): usamos los locales */ }
                 }
                 if (document.getElementById('admin-container').style.display === 'block') {
