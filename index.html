@@ -885,7 +885,8 @@ html.montos-ocultos .btn-ojo .ojo-tachado{display:block}
 
 /* ---- Horarios con un toque ---- */
 #horarios-rapidos{grid-column:span 2;display:flex;flex-wrap:wrap;gap:6px}
-#horarios-rapidos button{flex:1 1 auto;min-height:40px;padding:8px;border-radius:12px;border:1px solid var(--accent);background:var(--input-bg);color:var(--accent);font:700 .85rem Inter,sans-serif;white-space:nowrap;cursor:pointer}
+#horarios-rapidos small{flex:1 0 100%;color:var(--text-dim);font-size:.72rem}
+#horarios-rapidos button{flex:1 1 auto;min-height:40px;padding:8px 6px;border-radius:12px;border:1px solid var(--accent);background:var(--input-bg);color:var(--accent);font:700 .82rem Inter,sans-serif;white-space:nowrap;cursor:pointer}
 #box-feriado{display:flex;align-items:center;gap:12px;margin-top:0 !important;padding:8px 12px !important}
 #main-form .form-row{margin-bottom:10px;row-gap:10px}
 #main-form #novedad-dropdown-wrap{margin-top:0}
@@ -1282,7 +1283,7 @@ html.montos-ocultos .btn-ojo .ojo-tachado{display:block}
                 <div class="admin-section-content">
                     <b>Campos obligatorios:</b><br>
                     • Fecha (automáticamente detecta si es feriado).<br>
-                    • Horario entrada → salida (ej: 19:00 → 07:00). Los horarios que más usás aparecen como botones, para cargarlos con un toque.<br>
+                    • Horario entrada → salida (ej: 19:00 → 07:00). Debajo aparecen horarios recomendados, según los que usás siempre: tocá uno y se carga solo.<br>
                     • Puesto / Servicio (donde trabajaste).<br><br>
                     <b>Cálculos automáticos:</b><br>
                     • Horas totales del turno.<br>
@@ -1895,10 +1896,6 @@ html.montos-ocultos .btn-ojo .ojo-tachado{display:block}
         <div class="menu-list" style="margin-top:12px"><button type="button" class="menu-row" onclick="abrirReporte()"><span class="menu-row-in"><span class="mr-ico"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l4 4v13a1 1 0 01-1 1H7a1 1 0 01-1-1V4a1 1 0 011-1z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg></span><span class="mr-txt"><b>Reporte de <span id="mesBtnLabel">...</span></b><small>PDF con el detalle turno por turno del mes</small></span><span class="mr-chev"><svg class="ico sm" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></span></button></div>
         <div class="page-head" style="margin-bottom:14px"><h2>Historial</h2></div>
         <div class="hist-resumen" id="hist-resumen"><div><span id="hist-mes">Mes</span><small id="hist-label">Sueldo del mes</small></div><div class="hr-r"><div class="monto-fila"><b id="hist-neto">$ 0,00</b><button type="button" class="btn-ojo" onclick="alternarMontos()" title="Ocultar o mostrar los montos" aria-label="Ocultar o mostrar los montos"><svg class="ico ojo-abierto" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="ico ojo-tachado" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><path d="M4 20L20 4"/></svg></button></div><small>Bruto <span id="hist-bruto">$ 0,00</span></small></div></div>
-        <div class="card" id="horas-objetivo-card" style="display:none; margin-bottom:14px;">
-            <div class="card-title">Horas por objetivo</div>
-            <div id="horas-objetivo" class="desglose"></div>
-        </div>
         <button class="btn-toggle-lista" onclick="toggleHistorial()" id="btn-toggle-lista"><span id="toggle-lista-label">OCULTAR HISTORIAL DE TURNOS</span></button>
         <div id="lista"></div>
         </section>
@@ -2744,25 +2741,6 @@ html.montos-ocultos .btn-ojo .ojo-tachado{display:block}
         const nuevo = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), nombre, monto, desde: `${f.getFullYear()}-${String(f.getMonth() + 1).padStart(2, '0')}`, meses };
         window.cerrarModalDescuento();
         guardarDescuentosPropios([...((window.preciosGuardados || {}).descuentosPropios || []), nuevo], "✅ Descuento agregado");
-    }
-
-    // 📍 HORAS POR OBJETIVO del mes visible. Junta el mismo puesto aunque cambien mayúsculas o espacios.
-    function renderHorasPorObjetivo() {
-        const card = document.getElementById('horas-objetivo-card');
-        if (!card) return;
-        const pref = `${window.fechaFiltro.getFullYear()}-${String(window.fechaFiltro.getMonth() + 1).padStart(2, '0')}-`;
-        const grupos = new Map();
-        (window.turnos || []).forEach(t => {
-            if (!t.f || !t.f.startsWith(pref) || t.vac || t.lic || t.falta || t.susp) return;
-            const nombre = String(t.l || 'Puesto General').trim().replace(/\s+/g, ' ');
-            const clave = nombre.toLowerCase();
-            const g = grupos.get(clave) || { nombre, guardias: 0, hs: 0, noct: 0 };
-            g.guardias++; g.hs += Number(t.t) || 0; g.noct += Number(t.n) || 0;
-            grupos.set(clave, g);
-        });
-        card.style.display = grupos.size > 0 ? 'block' : 'none';
-        document.getElementById('horas-objetivo').innerHTML = [...grupos.values()].sort((a, b) => b.hs - a.hs).map(g =>
-            `<div class="dg-row"><span style="flex:1; min-width:0; overflow-wrap:anywhere;">${escapeHTML(g.nombre)}<br><small>${g.guardias} ${g.guardias === 1 ? 'guardia' : 'guardias'}${g.noct > 0 ? ` · ${fmtH(g.noct)} hs nocturnas` : ''}</small></span><b>${fmtH(g.hs)} hs</b></div>`).join('');
     }
 
     // ⚠️ BÁSICO CARGADO A MANO: vale para todos los meses, así que cuando cambia la escala queda viejo
@@ -3777,12 +3755,12 @@ window.formatearEnlaces = function(texto) {
         const usados = Object.keys(total).sort((a, b) => total[b] - total[a] || a.localeCompare(b)).slice(0, 3);
 
         const corta = (h) => h.replace(':00', ''); // 19:00 -> 19
-        caja.innerHTML = '';
+        caja.innerHTML = '<small>Recomendados según los horarios que usás siempre</small>';
         usados.forEach(h => {
             const [entrada, salida] = h.split('-');
             const b = document.createElement('button');
             b.type = 'button';
-            b.textContent = `${corta(entrada)} a ${corta(salida)}`;
+            b.textContent = `${corta(entrada)} a ${corta(salida)} hs`;
             b.onclick = () => window.usarHorario(entrada, salida);
             caja.appendChild(b);
         });
@@ -6232,7 +6210,6 @@ window.actualizarDiasUsuario = async function(uid, nuevaFechaIso) {
         if (avisoDesact) avisoDesact.style.display = valMes.valoresDesactualizados ? 'block' : 'none';
         actualizarAvisoBasicoManual();
         renderDescuentosPropios(descuentosPropios);
-        renderHorasPorObjetivo();
         const avisoAporte = document.getElementById('aviso-aporte-pendiente');
         if (avisoAporte) avisoAporte.style.display = (!valMes.aporteSolidarioRespondido && aporteSolidarioVigente) ? 'block' : 'none';
         const avisoApc = document.getElementById('aviso-apc');
