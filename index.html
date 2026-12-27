@@ -4326,12 +4326,11 @@ async function cargarDatosNube() {
     }
 
     // 🆕 NOVEDADES: al publicar algo nuevo, agregar una entrada ARRIBA de la lista.
+    // Para sumar algo a una entrada ya publicada y que se vuelva a mostrar entera, actualizar su "desde".
     // "desde" es la fecha y hora de publicación: quien creó su cuenta después no la ve al entrar.
     const NOVEDADES = [
-        { desde: '2026-12-27T15:50:00Z', titulo: '27 de diciembre de 2026', items: [
-            ['📍', 'Puestos con un toque', 'En Guardias, tocá uno de tus puestos de siempre y se carga solo.']
-        ] },
-        { desde: '2026-12-27T15:31:00Z', titulo: 'Diciembre de 2026', items: [
+        { desde: '2026-12-27T15:55:00Z', titulo: 'Diciembre de 2026', items: [
+            ['📍', 'Puestos con un toque', 'En Guardias, tocá uno de tus puestos de siempre y se carga solo.'],
             ['⏱️', 'Horarios recomendados', 'En Guardias, tocá uno de tus horarios de siempre y se cargan la entrada y la salida.'],
             ['👁️', 'Ocultá tu sueldo', 'Tocá el ojito que está al lado del monto.'],
             ['➖', 'Tus descuentos', 'En Mi sueldo, cargá adelantos, préstamos o embargos y se restan de tu neto.'],
