@@ -885,10 +885,14 @@ html.montos-ocultos .btn-ojo .ojo-tachado{display:block}
 /* ---- Ícono del calendario en los campos de fecha: viene negro y no se ve sobre fondo oscuro ---- */
 body:not(.light-mode) input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(1);opacity:.85}
 
-/* ---- Horarios con un toque ---- */
-#horarios-rapidos{grid-column:span 2;display:flex;flex-wrap:wrap;gap:6px}
-#horarios-rapidos small{flex:1 0 100%;color:var(--text-dim);font-size:.72rem}
-#horarios-rapidos button{flex:1 1 auto;min-height:40px;padding:8px 6px;border-radius:12px;border:1px solid var(--accent);background:var(--input-bg);color:var(--accent);font:700 .82rem Inter,sans-serif;white-space:nowrap;cursor:pointer}
+/* ---- Puestos y horarios con un toque ---- */
+#recomendados{grid-column:span 2;min-width:0}
+#recomendados small{display:block;color:var(--text-dim);font-size:.72rem;margin-bottom:6px}
+.fila-rapida{display:flex;gap:6px}
+#horarios-rapidos{flex-wrap:wrap}
+#puestos-rapidos + #horarios-rapidos{margin-top:6px}
+.fila-rapida button{flex:1 1 auto;min-width:0;min-height:38px;padding:7px 6px;border-radius:12px;border:1px solid var(--accent);background:var(--input-bg);color:var(--accent);font:700 .82rem Inter,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+@media (max-width:899px) and (max-height:700px){#tab-guardias > .page-head:first-child{display:none}}
 #box-feriado{display:flex;align-items:center;gap:12px;margin-top:0 !important;padding:8px 12px !important}
 #main-form .form-row{margin-bottom:10px;row-gap:10px}
 #main-form #novedad-dropdown-wrap{margin-top:0}
@@ -1293,8 +1297,9 @@ body:not(.light-mode) input[type="date"]::-webkit-calendar-picker-indicator{filt
                 <div class="admin-section-content">
                     <b>Campos obligatorios:</b><br>
                     • Fecha (automáticamente detecta si es feriado).<br>
-                    • Horario entrada → salida (ej: 19:00 → 07:00). Debajo aparecen horarios recomendados, según los que usás siempre: tocá uno y se carga solo.<br>
-                    • Puesto / Servicio (donde trabajaste).<br><br>
+                    • Horario entrada → salida (ej: 19:00 → 07:00).<br>
+                    • Puesto / Servicio (donde trabajaste).<br>
+                    • <b>Recomendados:</b> son los puestos y horarios que usás siempre. Tocá uno y se carga solo.<br><br>
                     <b>Cálculos automáticos:</b><br>
                     • Horas totales del turno.<br>
                     • <b>Nocturnidad (AEN):</b> suma las horas que caen entre 21:00 y 06:00 hs. Multiplica por tu <b>valor hora real</b> (Básico+Antigüedad+Presentismo) ÷ 1000. Esto es <b>remunerativo</b> — aparece en tu recibo como "Ad.Esp.Nocturnidad AEN".
@@ -1836,7 +1841,11 @@ body:not(.light-mode) input[type="date"]::-webkit-calendar-picker-indicator{filt
                 <input type="hidden" id="salida" onchange="detectarFeriadoAutomatico()">
             </div>
             
-            <div id="horarios-rapidos" style="display:none;"></div>
+            <div id="recomendados" style="display:none;">
+                <small>Recomendados según lo que usás siempre</small>
+                <div id="puestos-rapidos" class="fila-rapida"></div>
+                <div id="horarios-rapidos" class="fila-rapida"></div>
+            </div>
 
             <div id="box-feriado" style="grid-column: span 2; margin-top: 5px; background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.2); border-radius: 10px; padding: 12px; box-sizing: border-box;">
                 <label style="color: var(--warning); font-size: 0.85rem; font-weight: 600;">Feriado</label>
@@ -3739,22 +3748,22 @@ window.formatearEnlaces = function(texto) {
             }
         } catch (e) { /* modo privado */ }
         window.actualizarSugerenciasPuestos();
+        window.renderRecomendados();
     };
 
-    // ⏱️ HORARIOS CON UN TOQUE: los más usados en los últimos 3 meses cargados.
+    // 📍⏱️ PUESTOS Y HORARIOS CON UN TOQUE: los más usados en los últimos 3 meses cargados.
     // Se guarda la cuenta por mes y por usuario para tenerlos también al empezar un mes vacío.
-    window.renderHorariosRapidos = function() {
-        const caja = document.getElementById('horarios-rapidos');
-        if (!caja) return;
-        const clave = 'horarios_usados_' + (window.currentUser ? window.currentUser.uid : 'anon');
+    function contarUsados(nombreClave, valorDe) {
+        const clave = nombreClave + (window.currentUser ? window.currentUser.uid : 'anon');
         let porMes = {};
         try { porMes = JSON.parse(localStorage.getItem(clave)) || {}; } catch (e) { /* modo privado */ }
 
         const actuales = {};
         (window.turnos || []).forEach(t => {
-            if (!t.f || !t.e || !t.s || t.vac || t.lic || t.falta || t.susp) return;
+            if (!t.f || t.vac || t.lic || t.falta || t.susp) return;
             const mes = actuales[t.f.slice(0, 7)] = actuales[t.f.slice(0, 7)] || {};
-            mes[`${t.e}-${t.s}`] = (mes[`${t.e}-${t.s}`] || 0) + 1;
+            const valor = valorDe(t);
+            if (valor) mes[valor] = (mes[valor] || 0) + 1;
         });
         Object.assign(porMes, actuales);
         porMes = Object.fromEntries(Object.entries(porMes).sort((a, b) => b[0].localeCompare(a[0])).slice(0, 3));
@@ -3763,20 +3772,46 @@ window.formatearEnlaces = function(texto) {
         }
 
         const total = {};
-        Object.values(porMes).forEach(mes => Object.entries(mes).forEach(([h, n]) => { total[h] = (total[h] || 0) + n; }));
-        const usados = Object.keys(total).sort((a, b) => total[b] - total[a] || a.localeCompare(b)).slice(0, 3);
+        Object.values(porMes).forEach(mes => Object.entries(mes).forEach(([v, n]) => { total[v] = (total[v] || 0) + n; }));
+        return Object.entries(total).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])); // [[valor, veces], ...]
+    }
+
+    window.renderRecomendados = function() {
+        const caja = document.getElementById('recomendados');
+        if (!caja) return;
+        const llenar = (id, opciones) => {
+            const fila = document.getElementById(id);
+            fila.innerHTML = '';
+            opciones.forEach(({ texto, usar }) => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.textContent = b.title = texto;
+                b.onclick = usar;
+                fila.appendChild(b);
+            });
+            fila.style.display = opciones.length ? 'flex' : 'none';
+        };
+
+        // El mismo puesto puede estar escrito distinto: se juntan y queda la forma más usada.
+        const ocultos = window.obtenerPuestosOcultos();
+        const puestos = new Map();
+        contarUsados('puestos_usados_', t => String(t.l || '').trim().replace(/\s+/g, ' ')).forEach(([puesto, veces]) => {
+            if (puesto === 'Puesto General' || ocultos.includes(puesto)) return;
+            const g = puestos.get(puesto.toLowerCase()) || { puesto, veces: 0 };
+            g.veces += veces;
+            puestos.set(puesto.toLowerCase(), g);
+        });
+        const masPuestos = [...puestos.values()].sort((a, b) => b.veces - a.veces).slice(0, 3);
+        llenar('puestos-rapidos', masPuestos.map(({ puesto }) => ({ texto: puesto, usar: () => { document.getElementById('lugar').value = puesto; } })));
 
         const corta = (h) => h.replace(':00', ''); // 19:00 -> 19
-        caja.innerHTML = '<small>Recomendados según los horarios que usás siempre</small>';
-        usados.forEach(h => {
+        const masHorarios = contarUsados('horarios_usados_', t => t.e && t.s ? `${t.e}-${t.s}` : '').slice(0, 3);
+        llenar('horarios-rapidos', masHorarios.map(([h]) => {
             const [entrada, salida] = h.split('-');
-            const b = document.createElement('button');
-            b.type = 'button';
-            b.textContent = `${corta(entrada)} a ${corta(salida)} hs`;
-            b.onclick = () => window.usarHorario(entrada, salida);
-            caja.appendChild(b);
-        });
-        caja.style.display = usados.length ? 'flex' : 'none';
+            return { texto: `${corta(entrada)} a ${corta(salida)} hs`, usar: () => window.usarHorario(entrada, salida) };
+        }));
+
+        caja.style.display = masPuestos.length || masHorarios.length ? 'block' : 'none';
     };
     window.usarHorario = function(entrada, salida) {
         const campoE = document.getElementById('entrada'), campoS = document.getElementById('salida');
@@ -4293,6 +4328,9 @@ async function cargarDatosNube() {
     // 🆕 NOVEDADES: al publicar algo nuevo, agregar una entrada ARRIBA de la lista.
     // "desde" es la fecha y hora de publicación: quien creó su cuenta después no la ve al entrar.
     const NOVEDADES = [
+        { desde: '2026-12-27T15:50:00Z', titulo: '27 de diciembre de 2026', items: [
+            ['📍', 'Puestos con un toque', 'En Guardias, tocá uno de tus puestos de siempre y se carga solo.']
+        ] },
         { desde: '2026-12-27T15:31:00Z', titulo: 'Diciembre de 2026', items: [
             ['⏱️', 'Horarios recomendados', 'En Guardias, tocá uno de tus horarios de siempre y se cargan la entrada y la salida.'],
             ['👁️', 'Ocultá tu sueldo', 'Tocá el ojito que está al lado del monto.'],
@@ -6323,7 +6361,7 @@ window.actualizarDiasUsuario = async function(uid, nuevaFechaIso) {
             }
         }
         window.actualizarSugerenciasPuestos();
-        window.renderHorariosRapidos();
+        window.renderRecomendados();
         { const mc = document.getElementById('modal-calendario'); if (mc && mc.style.display !== 'none' && window.renderCalendarioMes) window.renderCalendarioMes(); }
 
         const progressBar = document.getElementById('progress-bar');
