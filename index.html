@@ -700,7 +700,8 @@ body.light-mode .hero-card { background:linear-gradient(155deg,#DDF0FA 0%, #fff 
 body.light-mode .salary-card { background:linear-gradient(155deg,#DDF0FA 0%, #fff 65%); }
 .salary-card > * { order:5; }
 .salary-card span.neto-title { order:1; margin:0; font-size:.72rem; letter-spacing:.9px; color:var(--text-dim); }
-.salary-card h2 { order:2; font-size:2rem; letter-spacing:-.4px; margin:6px 0 4px !important; font-variant-numeric:tabular-nums; }
+.salary-card .monto-fila { order:2; }
+.salary-card h2 { font-size:2rem; letter-spacing:-.4px; margin:6px 0 4px !important; font-variant-numeric:tabular-nums; }
 .salary-card .bruto-text { order:3; font-size:.85rem; margin-bottom:10px; }
 .salary-card .bruto-text b { color:var(--text-main); }
 .desglose { display:flex; flex-direction:column; }
@@ -874,8 +875,13 @@ html.letra-grande .shift-card div[style*="margin-right: 15px"]{margin-right:8px 
 html.montos-ocultos :is(#home-neto,#home-bruto,#hist-neto,#hist-bruto,#totalNeto,#totalBruto,#sueldo-desglose .dg-row b,#lista-descuentos-propios .dg-row b,#monto-descuento-dia,#monto-descuento-suspension,.monto-privado){font-size:0 !important}
 html.montos-ocultos :is(#home-neto,#home-bruto,#hist-neto,#hist-bruto,#totalNeto,#totalBruto,#sueldo-desglose .dg-row b,#lista-descuentos-propios .dg-row b,#monto-descuento-dia,#monto-descuento-suspension,.monto-privado)::after{content:"$ ••••••";font-size:.9rem;letter-spacing:1px}
 html.montos-ocultos :is(#home-neto,#totalNeto)::after{font-size:1.9rem !important}
-#btn-montos .ojo-tachado,html.montos-ocultos #btn-montos .ojo-abierto{display:none}
-html.montos-ocultos #btn-montos .ojo-tachado{display:block}
+.btn-ojo .ojo-tachado,html.montos-ocultos .btn-ojo .ojo-abierto{display:none}
+html.montos-ocultos .btn-ojo .ojo-tachado{display:block}
+.monto-fila{display:flex;align-items:center;gap:6px}
+.btn-ojo{flex:0 0 auto;width:40px;height:40px;padding:0;border:none;border-radius:50%;background:none;color:var(--text-dim);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.btn-ojo:active{background:var(--input-bg)}
+.hist-resumen .monto-fila{justify-content:flex-end;margin-right:-8px}
+.hist-resumen .btn-ojo{width:36px;height:32px}
 
 /* ---- Horarios con un toque ---- */
 #horarios-rapidos{grid-column:span 2;display:flex;flex-wrap:wrap;gap:6px}
@@ -1484,7 +1490,7 @@ html.montos-ocultos #btn-montos .ojo-tachado{display:block}
                     • <b>📄 Reporte Anual:</b> PDF con el resumen mensual y el detalle de todos tus turnos del año, como respaldo.<br><br>
                     <b>👁 Historial:</b> el botón "Ocultar historial de turnos" achica la pantalla cuando no lo necesitás.<br><br>
                     <b>➖ Descuentos propios:</b> en <b>Mi sueldo</b>, cargá adelantos, préstamos o embargos y se restan de tu neto.<br><br>
-                    <b>👁 Ocultar montos:</b> el ojito de arriba tapa tu sueldo en las pantallas principales. Tocalo de nuevo para verlo.<br><br>
+                    <b>👁 Ocultar montos:</b> el ojito que está al lado del sueldo tapa los montos en las pantallas principales. Tocalo de nuevo para verlo.<br><br>
                     <b>🔠 Letra más grande:</b> se activa en la pestaña <b>Más</b>.<br><br>
                     <b>👤 Tu nombre:</b> el que sale en los reportes se cambia en <b>Más → Mi perfil y licencia</b>.<br><br>
                     <b>🛠️ Soporte:</b> en la pestaña <b>Más</b>, por WhatsApp.
@@ -1732,7 +1738,6 @@ html.montos-ocultos #btn-montos .ojo-tachado{display:block}
             </div>
         </div>
         <div class="header-actions">
-            <button type="button" class="mode-toggle" id="btn-montos" onclick="alternarMontos()" title="Ocultar o mostrar los montos" aria-label="Ocultar o mostrar los montos"><svg class="ico ojo-abierto" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="ico ojo-tachado" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><path d="M4 20L20 4"/></svg></button>
             <button class="mode-toggle" onclick="toggleTheme()" title="Cambiar tema"><span id="theme-icon">🌙</span></button>
         </div>
     </header>
@@ -1770,7 +1775,7 @@ html.montos-ocultos #btn-montos .ojo-tachado{display:block}
 
         <div class="hero-card">
             <div class="hero-label" id="home-neto-label">Sueldo neto estimado</div>
-            <div class="hero-amount" id="home-neto">$ 0,00</div>
+            <div class="monto-fila"><div class="hero-amount" id="home-neto">$ 0,00</div><button type="button" class="btn-ojo" onclick="alternarMontos()" title="Ocultar o mostrar los montos" aria-label="Ocultar o mostrar los montos"><svg class="ico ojo-abierto" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="ico ojo-tachado" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><path d="M4 20L20 4"/></svg></button></div>
             <div class="hero-sub">Bruto estimado <b id="home-bruto">$ 0,00</b></div>
             <p class="hero-note" id="home-nota">*Monto garantizado al completar tu cronograma mensual. <span id="home-nota-resto" style="display:none;">Si trabajás <b>turno día</b>, este valor se mantiene fijo salvo que registres feriados u horas extras. Si trabajás <b>turno noche</b>, el total será mayor por el adicional nocturno que se suma a cada hora trabajada. </span><a href="#" class="hero-more" onclick="var r=document.getElementById('home-nota-resto');var a=r.style.display==='none';r.style.display=a?'inline':'none';this.textContent=a?'ver menos':'ver más';return false;">ver más</a></p>
             <div class="hero-actions">
@@ -1889,7 +1894,7 @@ html.montos-ocultos #btn-montos .ojo-tachado{display:block}
 
         <div class="menu-list" style="margin-top:12px"><button type="button" class="menu-row" onclick="abrirReporte()"><span class="menu-row-in"><span class="mr-ico"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l4 4v13a1 1 0 01-1 1H7a1 1 0 01-1-1V4a1 1 0 011-1z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg></span><span class="mr-txt"><b>Reporte de <span id="mesBtnLabel">...</span></b><small>PDF con el detalle turno por turno del mes</small></span><span class="mr-chev"><svg class="ico sm" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></span></button></div>
         <div class="page-head" style="margin-bottom:14px"><h2>Historial</h2></div>
-        <div class="hist-resumen" id="hist-resumen"><div><span id="hist-mes">Mes</span><small id="hist-label">Sueldo del mes</small></div><div class="hr-r"><b id="hist-neto">$ 0,00</b><small>Bruto <span id="hist-bruto">$ 0,00</span></small></div></div>
+        <div class="hist-resumen" id="hist-resumen"><div><span id="hist-mes">Mes</span><small id="hist-label">Sueldo del mes</small></div><div class="hr-r"><div class="monto-fila"><b id="hist-neto">$ 0,00</b><button type="button" class="btn-ojo" onclick="alternarMontos()" title="Ocultar o mostrar los montos" aria-label="Ocultar o mostrar los montos"><svg class="ico ojo-abierto" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="ico ojo-tachado" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><path d="M4 20L20 4"/></svg></button></div><small>Bruto <span id="hist-bruto">$ 0,00</span></small></div></div>
         <div class="card" id="horas-objetivo-card" style="display:none; margin-bottom:14px;">
             <div class="card-title">Horas por objetivo</div>
             <div id="horas-objetivo" class="desglose"></div>
@@ -1930,7 +1935,7 @@ html.montos-ocultos #btn-montos .ojo-tachado{display:block}
             ⚠️ Todavía no hay paritaria cargada para este mes. El cálculo usa los últimos valores conocidos (diciembre 2026), así que es solo una referencia. Podés cargar los valores reales en Configuración.
         </div>
         <span id="neto-title-label" class="neto-title">SUELDO GARANTIZADO (MES COMPLETO)</span>
-        <h2 id="totalNeto" style="margin-bottom: 5px;">$ 0,00</h2>
+        <div class="monto-fila"><h2 id="totalNeto" style="margin-bottom: 5px;">$ 0,00</h2><button type="button" class="btn-ojo" onclick="alternarMontos()" title="Ocultar o mostrar los montos" aria-label="Ocultar o mostrar los montos"><svg class="ico ojo-abierto" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="ico ojo-tachado" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><path d="M4 20L20 4"/></svg></button></div>
         <p id="txt-nota-sueldo" style="font-size: 0.65rem; color: var(--text-dim); margin: 0; line-height: 1.5;">
             <span id="txt-nota-corta">*Monto garantizado al completar tu cronograma mensual. <span style="color: var(--accent); cursor: pointer; font-weight: 800;" onclick="(function(){document.getElementById('txt-nota-corta').style.display='none';document.getElementById('txt-nota-larga').style.display='inline';})()">ver más</span></span>
             <span id="txt-nota-larga" style="display:none;">*Monto garantizado al completar tu cronograma mensual. Si trabajás <b style="color: var(--text-dim);">turno día</b>, este valor se mantiene fijo salvo que registres feriados u horas extras. Si trabajás <b style="color: var(--text-dim);">turno noche</b>, el total será mayor por el adicional nocturno que se suma a cada hora trabajada. <span style="color: var(--accent); cursor: pointer; font-weight: 800;" onclick="(function(){document.getElementById('txt-nota-larga').style.display='none';document.getElementById('txt-nota-corta').style.display='inline';})()">ver menos</span></span>
