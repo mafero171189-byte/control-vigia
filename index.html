@@ -1399,7 +1399,7 @@ body.light-mode #admin-container .admin-section-header h3,body.light-mode #admin
                     <b>Tocar un día:</b> si ya tiene una guardia, se abre para editarla; si está vacío, te precarga esa fecha en el formulario para agendar.<br><br>
                     <b>🏖️ Contador de vacaciones del año:</b><br>
                     • <b>Días gozados:</b> los cargados como vacaciones hasta hoy. Los de fechas futuras figuran como <i>agendados</i> y ya se descuentan de los que te quedan.<br>
-                    • <b>Días que te quedan:</b> según tu antigüedad al 31/12 (LCT art. 150, días corridos): 14 hasta 5 años · 21 hasta 10 · 28 hasta 20 · 35 más de 20.<br>
+                    • <b>Días que te quedan:</b> según tu antigüedad al 31/12 (LCT art. 150, días corridos): 14 hasta 5 años justos · 21 si ya los pasaste · 28 con más de 10 · 35 con más de 20.<br>
                     • <b>Aún generan plus:</b> cuántos días más cobran adicional vacacional hasta el tope de 21 (Cláusula 13ª).<br>
                     <i>Para que el conteo sea exacto, cargá cada día de vacaciones (también francos y feriados dentro del período). Es una referencia: puede variar por tu fecha de ingreso y los días trabajados en el año.</i>
                 </div>
@@ -1435,7 +1435,7 @@ body.light-mode #admin-container .admin-section-header h3,body.light-mode #admin
         <h3 style="color: var(--success); margin-top:0; border-bottom: 1px solid var(--border); padding-bottom: 10px; text-align: center;">🎁 Calculadora de Aguinaldo (SAC)</h3>
         <div style="font-size: 0.85rem; line-height: 1.5; color: var(--text-main);">
             <p style="background: rgba(34, 197, 94, 0.08); padding: 10px; border-radius: 8px; border-left: 4px solid var(--success); margin-top: 0;">
-                El SAC es el <b>50% de tu mejor remuneración bruta remunerativa</b> del semestre (Art. 121/122 LCT).<br><br>
+                El SAC es el <b>50% de tu mejor remuneración bruta remunerativa</b> del semestre (Art. 121/122 LCT). Si entraste durante el semestre, se calcula proporcional a los días desde tu fecha de ingreso.<br><br>
                 <b>Incluye:</b> Básico + Antigüedad + Presentismo + Nocturnidad + plus por feriados trabajados + horas extra.<br>
                 <b>NO incluye:</b> Viático, Adicional No Remunerativo ni el Adicional Vacacional (así lo liquida la empresa en tus recibos).
             </p>
@@ -4161,12 +4161,32 @@ async function cargarDatosNube() {
 
         const hoy = new Date();
         const inicioMesActual = new Date(hoy.getFullYear(), hoy.getMonth(), 1);
+        // Si entró durante el semestre, el aguinaldo es proporcional al tiempo trabajado (Art. 121/122 LCT):
+        // días desde el ingreso (inclusive) hasta el fin del semestre / días del semestre.
+        // Se usa Date.UTC para contar días enteros.
+        const ingSac = window.parsearFechaIngreso((window.preciosGuardados || {}).fechaIngreso);
+        const inicioSem = Date.UTC(año, mesesSemestre[0], 1);
+        const finSem = Date.UTC(año, mesesSemestre[5] + 1, 1); // primer día después del semestre
+        const ingresoUTC = ingSac ? Date.UTC(ingSac.año, ingSac.mes, ingSac.dia) : null;
+        const diasSemestre = Math.round((finSem - inicioSem) / 86400000);
+        const diasEnSemestre = ingresoUTC === null ? diasSemestre
+            : Math.max(0, Math.round((finSem - Math.max(inicioSem, ingresoUTC)) / 86400000));
+        const esProporcional = diasEnSemestre < diasSemestre;
+        if (diasEnSemestre === 0) {
+            resultDiv.innerHTML = '<p style="font-size:0.8rem; color:var(--warning); margin-top:10px;">⚠️ Según tu fecha de ingreso, todavía no trabajabas en ese semestre: no corresponde aguinaldo.</p>';
+            return;
+        }
+
         let filas = [];
         let mejor = 0;
         let mejorMesNombre = '';
 
         for (const mes of mesesSemestre) {
             const fechaMes = new Date(año, mes, 1);
+            if (ingresoUTC !== null && Date.UTC(año, mes + 1, 1) <= ingresoUTC) {
+                filas.push({ mes: nombresMes[mes], total: 0, antesDeIngreso: true });
+                continue;
+            }
             const esFuturo = fechaMes > inicioMesActual;
             const esEnCurso = fechaMes.getTime() === inicioMesActual.getTime(); // el mes actual todavía no terminó
 
@@ -4238,7 +4258,7 @@ async function cargarDatosNube() {
             filas.push({ mes: nombresMes[mes], total: totalMes, esFuturo, esEnCurso, tieneTurnos });
         }
 
-        const sac = mejor / 2;
+        const sac = (mejor / 2) * (diasEnSemestre / diasSemestre);
         // Descuentos del SAC: misma lógica que el sueldo (17% por defecto). Con Preventivo de Crisis el recibo lo parte
         // 25% remunerativo / 75% no remunerativo, pero el neto final es igual: SAC x (1 - 17%). Verificado con recibo SAC jun-2026.
         const vSac = window.obtenerValoresMes(new Date(año, mesesSemestre[5], 1));
@@ -4249,8 +4269,8 @@ async function cargarDatosNube() {
         let html = '<div style="margin-top:10px;">';
         filas.forEach(f => {
             const destacado = f.mes === mejorMesNombre;
-            const icono = f.esFuturo ? '⏳' : (f.esEnCurso ? '🔶' : (destacado ? '⭐' : ''));
-            const valorTxt = f.esFuturo ? 'Aún no ocurrió' : ('$' + f.total.toLocaleString('es-AR', {maximumFractionDigits:0}) + (f.esEnCurso ? ' (parcial)' : ''));
+            const icono = f.antesDeIngreso ? '' : f.esFuturo ? '⏳' : (f.esEnCurso ? '🔶' : (destacado ? '⭐' : ''));
+            const valorTxt = f.antesDeIngreso ? 'Antes de tu ingreso' : f.esFuturo ? 'Aún no ocurrió' : ('$' + f.total.toLocaleString('es-AR', {maximumFractionDigits:0}) + (f.esEnCurso ? ' (parcial)' : ''));
             html += `<div style="display:flex; justify-content:space-between; padding:6px 8px; border-radius:6px; margin-bottom:4px; background:${destacado ? 'rgba(34,197,94,0.15)' : 'rgba(30,41,59,0.5)'}; ${destacado ? 'border:1px solid var(--success);' : ''}">
                 <span>${icono} ${f.mes}</span>
                 <span>${valorTxt}</span>
@@ -4259,7 +4279,7 @@ async function cargarDatosNube() {
         html += '</div>';
         html += `<div style="margin-top:14px; padding:12px; background:rgba(34,197,94,0.1); border-radius:10px; border:1px solid var(--success); text-align:center;">
             <div style="font-size:0.75rem; color:var(--text-dim);">Mejor remuneración: ${mejorMesNombre || '—'}</div>
-            <div style="font-size:0.75rem; color:var(--text-dim); margin-top:6px;">Aguinaldo bruto (50% de la mejor): <b style="color:var(--text-main);">${fmtSac(sac)}</b></div>
+            <div style="font-size:0.75rem; color:var(--text-dim); margin-top:6px;">Aguinaldo bruto (50% de la mejor${esProporcional ? `, proporcional a ${diasEnSemestre} de ${diasSemestre} días` : ''}): <b style="color:var(--text-main);">${fmtSac(sac)}</b></div>
             <div style="font-size:0.75rem; color:var(--text-dim);">Descuentos (${pctDescSac}%): <b style="color:var(--danger);">- ${fmtSac(descSac)}</b></div>
             <div style="font-size:0.7rem; color:var(--text-dim); margin-top:8px;">Neto estimado en mano</div>
             <div style="font-size:1.5rem; font-weight:900; color:var(--success);">${fmtSac(netoSac)}</div>
@@ -4272,8 +4292,11 @@ async function cargarDatosNube() {
         if (filas.some(f => f.esFuturo)) {
             html += `<p style="font-size:0.7rem; color:var(--warning); margin-top:10px;">⚠️ Este semestre todavía no terminó — el cálculo puede subir con los meses que faltan.</p>`;
         }
-        if (filas.some(f => !f.esFuturo && !f.tieneTurnos)) {
+        if (filas.some(f => !f.antesDeIngreso && !f.esFuturo && !f.tieneTurnos)) {
             html += `<p style="font-size:0.7rem; color:var(--text-dim); margin-top:6px;">ℹ️ Algún mes no tiene turnos cargados en la app — su nocturnidad se tomó como $0, así que ese mes puede estar subestimado.</p>`;
+        }
+        if (!ingSac && vSac.antiguedadAños < 1) {
+            html += `<p style="font-size:0.7rem; color:var(--warning); margin-top:6px;">⚠️ Si entraste a trabajar durante este semestre, cargá tu fecha de ingreso en Configuración: el aguinaldo es proporcional y sin esa fecha se muestra completo.</p>`;
         }
         resultDiv.innerHTML = html;
         } finally {
@@ -4301,6 +4324,48 @@ async function cargarDatosNube() {
         document.getElementById('modal-comparar').style.display = 'none';
     }
 
+    // Bruto del mes para comparar con el recibo. Sigue los mismos criterios que render() (Mi sueldo):
+    // si se cambia una regla de cálculo allá, hay que cambiarla también acá.
+    function calcularBrutoMes(v, turnos, diasVacacionalPrevios) {
+        const antiguedad = v.basico * (v.antiguedadAños / 100);
+        const baseHabitual = v.basico + v.presentismo + antiguedad;
+        const plusVUnitario = !isNaN(v.plusVac) ? Number(v.plusVac) : (baseHabitual / 25) - (baseHabitual / 30);
+        const TOPE_DIAS_VACACIONAL = 21;
+        let hs = 0, hsNoct = 0, hsFeriado = 0, diasVac = 0, diasLic = 0, diasDescuento = 0, plusVacacional = 0;
+        let hsServicio = 0, turnosServicio = 0;
+        const diasTrabajados = new Set();
+        turnos.forEach(t => {
+            const h = parseFloat(t.t) || 0;
+            hs += h;
+            hsNoct += parseFloat(t.n) || 0;
+            hsFeriado += calcularHorasFeriadoTurnoPDF(t, v.pagaPuentes);
+            if (t.vac) {
+                if ((diasVacacionalPrevios + diasVac) < TOPE_DIAS_VACACIONAL) plusVacacional += plusVUnitario;
+                diasVac++;
+            } else if (t.lic) { diasLic++; }
+            else if (t.falta || t.susp) { diasDescuento++; }
+            else {
+                diasTrabajados.add(t.f);
+                if (h > 0) { hsServicio += h; turnosServicio++; }
+            }
+        });
+        const valorHora = baseHabitual / v.horasBase;
+        const promedioTurno = turnosServicio > 0 ? hsServicio / turnosServicio : 8;
+        const meta = Math.round(Math.max(0, v.horasBase - ((v.horasBase / 25) * diasVac) - (promedioTurno * diasLic)));
+        const hsExtra = Math.max(0, hs - meta);
+        const horasExtra = hsExtra * (!isNaN(v.hora) ? Number(v.hora) : valorHora * 1.5);
+        const feriados = hsFeriado * valorHora * (v.tipoFeriado === "50" ? 0.5 : 1);
+        const nocturnidad = hsNoct * (!isNaN(v.noct) ? Number(v.noct) : baseHabitual / 1000);
+        const presentismo = diasDescuento > 0 ? 0 : v.presentismo;
+        const descuentoFaltas = ((v.basico + antiguedad) / 25) * diasDescuento;
+        const viatico = diasVac > 0
+            ? Math.min(v.viatico, (v.viatico / 25) * diasTrabajados.size)
+            : Math.max(0, v.viatico - ((v.viatico / 25) * diasDescuento));
+        const noRem = Math.max(0, v.noRem - ((v.noRem / 25) * diasDescuento));
+        const remunerativo = v.basico + presentismo + antiguedad + horasExtra + feriados + plusVacacional + nocturnidad - descuentoFaltas;
+        return { antiguedad, presentismo, nocturnidad, hsExtra, horasExtra, hsFeriado, feriados, plusVacacional, descuentoFaltas, viatico, noRem, remunerativo, bruto: remunerativo + viatico + noRem };
+    }
+
     window.compararRecibo = async function(btn) {
         if (btn) { if (btn.disabled) return; btn.disabled = true; }
         const resultDiv = document.getElementById('comparar-resultado');
@@ -4321,20 +4386,17 @@ async function cargarDatosNube() {
         try {
             const fechaRecibo = new Date(año, mes, 1);
             const v = window.obtenerValoresMes(fechaRecibo);
-            const antigMonto = v.basico * (v.antiguedadAños / 100);
-            const valorHoraNoct = (v.basico + antigMonto + v.presentismo) / 1000;
-
             const turnos = await obtenerTurnosMesEstatico(año, mes);
-            const totalNoctHoras = turnos.reduce((acc, t) => acc + (parseFloat(t.n) || 0), 0);
-            const nocturnidadApp = totalNoctHoras * valorHoraNoct;
+            const diasVacPrevios = turnos.some(t => t.vac) ? await obtenerDiasVacacionalesPrevios(año, mes) : 0;
+            const calc = calcularBrutoMes(v, turnos, diasVacPrevios);
 
             const filas = [
                 { nombre: "Básico", app: v.basico, recibo: rBasico },
-                { nombre: "Antigüedad", app: antigMonto, recibo: rAntig },
-                { nombre: "Presentismo", app: v.presentismo, recibo: rPresentismo },
-                { nombre: "Nocturnidad", app: nocturnidadApp, recibo: rNoct },
-                { nombre: "Viático", app: v.viatico, recibo: rViatico },
-                { nombre: "No Remunerativo", app: v.noRem, recibo: rNoRem },
+                { nombre: "Antigüedad", app: calc.antiguedad, recibo: rAntig },
+                { nombre: "Presentismo", app: calc.presentismo, recibo: rPresentismo },
+                { nombre: "Nocturnidad", app: calc.nocturnidad, recibo: rNoct },
+                { nombre: "Viático", app: calc.viatico, recibo: rViatico },
+                { nombre: "No Remunerativo", app: calc.noRem, recibo: rNoRem },
             ];
 
             let html = '<div style="margin-top:10px;">';
@@ -4352,9 +4414,19 @@ async function cargarDatosNube() {
             // (14% sobre el 75% del remunerativo trasladado a no rem.). Se descuenta acá para comparar parejo.
             const pctPrevComp = Math.max(0, (isNaN(v.descuentos) ? 17 : v.descuentos) - 3) / 100;
             const descuentoAPCComp = v.preventivoCrisis
-                ? (v.basico + antigMonto + v.presentismo + nocturnidadApp) * 0.75 * pctPrevComp
+                ? calc.remunerativo * 0.75 * pctPrevComp
                 : 0;
-            const totalApp = v.basico + antigMonto + v.presentismo + nocturnidadApp + v.viatico + v.noRem - descuentoAPCComp;
+            const totalApp = calc.bruto - descuentoAPCComp;
+            // Conceptos que no tienen campo propio en el formulario, pero sí están dentro del bruto
+            const fmComp = (n) => '$' + Math.round(n).toLocaleString('es-AR');
+            const incluidos = [];
+            if (calc.horasExtra > 0) incluidos.push(`Horas extra (${fmtH(calc.hsExtra)} hs): ${fmComp(calc.horasExtra)}`);
+            if (calc.feriados > 0) incluidos.push(`Feriados (${fmtH(calc.hsFeriado)} hs): ${fmComp(calc.feriados)}`);
+            if (calc.plusVacacional > 0) incluidos.push(`Adicional vacacional: ${fmComp(calc.plusVacacional)}`);
+            if (calc.descuentoFaltas > 0) incluidos.push(`Faltas / suspensión: -${fmComp(calc.descuentoFaltas)}`);
+            if (incluidos.length > 0) {
+                html += `<div style="margin-top:10px; padding:8px 10px; background:rgba(30,41,59,0.5); border-radius:8px; font-size:0.72rem; line-height:1.5;"><b>El bruto de la app también incluye:</b><br>${incluidos.join('<br>')}</div>`;
+            }
             if (rBruto > 0) {
                 const diffBruto = Math.round(rBruto - totalApp);
                 html += `<div style="margin-top:10px; padding:10px; background:rgba(56,189,248,0.1); border-radius:8px; text-align:center;">
@@ -4363,7 +4435,7 @@ async function cargarDatosNube() {
                     ${Math.abs(diffBruto) >= 500 ? `<div style="font-size:0.8rem; margin-top:4px; color:${diffBruto>0?'var(--success)':'var(--danger)'};">Diferencia: ${diffBruto>0?'+':''}$${diffBruto.toLocaleString('es-AR')}</div>` : ''}
                 </div>`;
             }
-            html += `<p style="font-size:0.65rem; color:var(--text-dim); margin-top:8px;">⚠️ El viático puede diferir si tuviste vacaciones o licencias ese mes (se paga solo por días trabajados, no el mes completo).</p>`;
+            html += `<p style="font-size:0.65rem; color:var(--text-dim); margin-top:8px;">⚠️ Si tuviste vacaciones, el viático se calcula solo por los días trabajados. Con licencias puede diferir del recibo.</p>`;
 
             resultDiv.innerHTML = html;
 
@@ -5298,11 +5370,15 @@ window.actualizarDiasUsuario = async function(uid, nuevaFechaIso) {
     }
 
     // Días de vacaciones que corresponden por antigüedad (LCT art. 150), días corridos.
-    function diasVacacionesPorAntiguedad(anios) {
-        if (anios > 20) return 35;
-        if (anios > 10) return 28;
-        if (anios > 5) return 21;
-        if (anios >= 5) return 14; // exactamente 5 años cumplidos: 14 (hasta 5 años inclusive)
+    // La ley habla de antigüedad "mayor de" 5, 10 y 20 años al 31/12, y acá los años vienen enteros:
+    // 5 años y 3 meses llega como 5, pero ya supera los 5. Solo con el aniversario justo el 31/12 no
+    // los supera. Sin fecha de ingreso (años a mano) se toma que ya los pasó, que es lo habitual.
+    function diasVacacionesPorAntiguedad(anios, ingreso) {
+        const aniversarioJusto = !!ingreso && ingreso.mes === 11 && ingreso.dia === 31;
+        const supera = (n) => anios > n || (anios === n && !aniversarioJusto);
+        if (supera(20)) return 35;
+        if (supera(10)) return 28;
+        if (supera(5)) return 21;
         return 14;
     }
 
@@ -5329,7 +5405,7 @@ window.actualizarDiasUsuario = async function(uid, nuevaFechaIso) {
         if (antig < 1) {
             correspondeTxt = 'Prop.'; restanTxt = 'Con menos de 1 año: 1 día cada 20 trabajados (LCT art. 150)';
         } else {
-            const corresponde = diasVacacionesPorAntiguedad(antig);
+            const corresponde = diasVacacionesPorAntiguedad(antig, window.parsearFechaIngreso(vAnio.fechaIngreso));
             correspondeTxt = String(corresponde);
             restanNum = Math.max(0, corresponde - total);
         }
@@ -5345,7 +5421,7 @@ window.actualizarDiasUsuario = async function(uid, nuevaFechaIso) {
                 <div><b>${plusRest}</b><span>aún generan plus (tope ${TOPE_PLUS})</span></div>
             </div>
             <div class="vac-bar"><div style="width:${pct}%"></div></div>
-            <p class="vac-nota">${programados > 0 ? `📌 Tenés <b>${programados}</b> día${programados===1?'':'s'} de vacaciones agendado${programados===1?'':'s'} a futuro (ya descontado${programados===1?'':'s'} de los que quedan).<br>` : ''}Antigüedad al 31/12/${anio}: <b>${antig} año${antig===1?'':'s'}</b>${restanNum !== null ? ` → te corresponden <b>${correspondeTxt}</b> días corridos (LCT art. 150: 14 hasta 5 años, 21 hasta 10, 28 hasta 20, 35 más de 20).` : '. ' + restanTxt + '.'}<br>El plus vacacional se paga por cada día gozado hasta ${TOPE_PLUS} días (Cláusula 13ª). Cargá cada día de vacaciones, incluidos francos y feriados dentro del período, para que el conteo sea exacto. Es una referencia: puede variar según tu fecha de ingreso y días trabajados en el año.</p>`;
+            <p class="vac-nota">${programados > 0 ? `📌 Tenés <b>${programados}</b> día${programados===1?'':'s'} de vacaciones agendado${programados===1?'':'s'} a futuro (ya descontado${programados===1?'':'s'} de los que quedan).<br>` : ''}Antigüedad al 31/12/${anio}: <b>${antig} año${antig===1?'':'s'}</b>${restanNum !== null ? ` → te corresponden <b>${correspondeTxt}</b> días corridos (LCT art. 150: 14 hasta 5 años justos, 21 si los pasaste, 28 con más de 10, 35 con más de 20).` : '. ' + restanTxt + '.'}<br>El plus vacacional se paga por cada día gozado hasta ${TOPE_PLUS} días (Cláusula 13ª). Cargá cada día de vacaciones, incluidos francos y feriados dentro del período, para que el conteo sea exacto. Es una referencia: puede variar según tu fecha de ingreso y días trabajados en el año.</p>`;
     };
 
     window.abrirCalendario = function() {
