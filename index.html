@@ -695,6 +695,20 @@ body.light-mode .hero-card { background:linear-gradient(155deg,#DDF0FA 0%, #fff 
 .global-alert { animation:none; border-radius:16px; background:rgba(67,199,244,.08); border:1px solid rgba(67,199,244,.28); border-left-width:3px; }
 .btn-cerrar-aviso { border-radius:8px; }
 
+/* ---- Recordatorios ---- */
+#rec-guardia { display:none; border-radius:16px; margin-bottom:14px; padding:12px 14px; background:rgba(67,199,244,.08); border:1px solid rgba(67,199,244,.28); }
+#rec-guardia h4 { margin:0 0 4px; font-size:.9rem; color:var(--text-main); }
+#rec-guardia p { margin:0 0 10px; font-size:.8rem; color:var(--text-dim); line-height:1.4; }
+#rec-guardia-dias { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; }
+#rec-guardia-dias button { background:var(--accent); color:#06121F; border:none; border-radius:10px; padding:9px 12px; font-weight:700; font-size:.82rem; cursor:pointer; }
+#rec-guardia-francos { background:transparent; border:none; padding:4px 0; color:var(--text-dim); font-size:.8rem; text-decoration:underline; cursor:pointer; }
+.rec-bloque { background:var(--input-bg); border:1px solid var(--border); border-radius:12px; padding:14px; margin-bottom:12px; }
+.rec-bloque h4 { margin:0 0 6px; font-size:.9rem; color:var(--text-main); }
+.rec-bloque p { margin:0 0 10px; font-size:.8rem; line-height:1.45; color:var(--text-dim); }
+.rec-bloque .btn-config-main { margin-bottom:8px; background:var(--card-bg); }
+.rec-check { display:flex; align-items:center; gap:10px; margin:0; font-size:.85rem; color:var(--text-main); cursor:pointer; }
+.rec-check input { width:auto; margin:0; }
+
 /* ---- Mi sueldo ---- */
 .salary-card { display:flex; flex-direction:column; align-items:stretch; text-align:left; padding:20px; border-radius:22px; margin-bottom:14px; background:linear-gradient(155deg,#1B3358 0%, var(--card-bg) 62%); border:1px solid rgba(67,199,244,.22); box-shadow:0 10px 30px rgba(0,0,0,.22); }
 body.light-mode .salary-card { background:linear-gradient(155deg,#DDF0FA 0%, #fff 65%); }
@@ -1505,6 +1519,39 @@ body.light-mode #admin-container .admin-section-header h3,body.light-mode #admin
     </div>
 </div>
 
+<div id="modal-recordatorios" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); align-items: center; justify-content: center; z-index: 2000; backdrop-filter: blur(4px); padding: 20px; box-sizing: border-box;">
+    <div class="modal-content" style="max-width: 380px; text-align: left; max-height: 85vh; overflow-y: auto;">
+        <h3 style="color: var(--accent); margin-top:0; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 15px; text-align: center;">🔔 Recordatorios</h3>
+
+        <div class="rec-bloque">
+            <h4>Dentro de la app</h4>
+            <label class="rec-check"><input type="checkbox" id="rec-activo" onchange="cambiarRecordatorioGuardia(this.checked)"> Avisarme en Inicio si quedó un día sin cargar</label>
+        </div>
+
+        <p style="font-size:.8rem; line-height:1.45; color:var(--text-dim); margin:0 0 12px;">Para que el celular te avise <b>con la app cerrada</b>, agregá el recordatorio a tu calendario. Antes de guardarlo, revisá ahí la repetición y con cuánta anticipación avisa.</p>
+
+        <div class="rec-bloque">
+            <h4>Cargar la guardia</h4>
+            <p>Todos los días a la hora que elijas, aunque ya la hayas cargado o estés de franco.</p>
+            <label for="rec-hora">Hora del aviso</label>
+            <input type="time" id="rec-hora" value="20:00" style="width:100%; box-sizing:border-box; margin-bottom:10px;">
+            <button type="button" class="btn-config-main" onclick="agendarRecordatorio('guardia', 'google')">Agregar a Google Calendar</button>
+            <button type="button" class="btn-config-main" style="margin-bottom:0;" onclick="agendarRecordatorio('guardia', 'ics')">Agregar a otro calendario (iPhone)</button>
+        </div>
+
+        <div class="rec-bloque">
+            <h4>Renovar la licencia</h4>
+            <p id="rec-licencia-texto"></p>
+            <div id="rec-licencia-botones">
+                <button type="button" class="btn-config-main" onclick="agendarRecordatorio('licencia', 'google')">Agregar a Google Calendar</button>
+                <button type="button" class="btn-config-main" style="margin-bottom:0;" onclick="agendarRecordatorio('licencia', 'ics')">Agregar a otro calendario (iPhone)</button>
+            </div>
+        </div>
+
+        <button class="auth-btn" style="background: var(--accent);" onclick="cerrarModalRecordatorios()">CERRAR</button>
+    </div>
+</div>
+
 <div id="modal-herramientas" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); align-items: center; justify-content: center; z-index: 9500; backdrop-filter: blur(5px); padding: 20px; box-sizing: border-box;">
     <div class="modal-content" style="max-width: 380px; text-align: left;">
         <h3 style="color: var(--accent); margin-top:0; border-bottom: 1px solid var(--border); padding-bottom: 10px; text-align: center;">🛠️ Más Herramientas</h3>
@@ -1679,6 +1726,13 @@ body.light-mode #admin-container .admin-section-header h3,body.light-mode #admin
         <button onclick="cerrarBannerLicencia(event)" style="position: absolute; top: 5px; right: 8px; background: transparent; border: none; color: var(--warning); font-size: 1rem; cursor: pointer; padding: 5px;">✕</button>
         <h4 style="margin: 0 0 5px; color: var(--warning); font-size: 0.9rem; text-transform: uppercase;">⚠️ Licencia de Prueba</h4>
         <p style="margin: 0; font-size: 0.8rem; color: var(--text-main);">Te quedan <b id="dias-restantes-banner">X</b> días. Tocá acá para activar.</p>
+    </div>
+
+    <div id="rec-guardia">
+        <h4>¿Te falta cargar alguna guardia?</h4>
+        <p>No hay nada cargado en estos días. Tocá el que trabajaste para cargarlo.</p>
+        <div id="rec-guardia-dias"></div>
+        <button type="button" id="rec-guardia-francos" onclick="marcarFrancosRecordatorio()">No trabajé esos días</button>
     </div>
 
     <div id="aviso-global" class="global-alert">
@@ -1889,6 +1943,7 @@ body.light-mode #admin-container .admin-section-header h3,body.light-mode #admin
         <div class="page-head"><h2>Más</h2></div>
         <div class="menu-list">
 <button type="button" class="menu-row" onclick="abrirModalPerfil()" ><span class="menu-row-in"><span class="mr-ico"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.8"/><path d="M4.5 20a7.5 7.5 0 0115 0"/></svg></span><span class="mr-txt"><b>Mi perfil y licencia</b><small>Estado de la licencia y cambio de contraseña</small></span><span class="mr-chev"><svg class="ico sm" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></span></button>
+<button type="button" class="menu-row" onclick="abrirModalRecordatorios()"><span class="menu-row-in"><span class="mr-ico"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 10a6 6 0 0112 0c0 5 2 6 2 7H4c0-1 2-2 2-7M10 20a2 2 0 004 0"/></svg></span><span class="mr-txt"><b>Recordatorios</b><small>Para cargar la guardia y renovar la licencia</small></span><span class="mr-chev"><svg class="ico sm" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></span></button>
 <button type="button" class="menu-row" onclick="abrirModalAyuda()" ><span class="menu-row-in"><span class="mr-ico"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.5 2.5 0 114 2c-.9.6-1.6 1.1-1.6 2.2M12 17h.01"/></svg></span><span class="mr-txt"><b>Guía de uso</b><small>Cómo se calcula cada concepto</small></span><span class="mr-chev"><svg class="ico sm" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></span></button>
             <button type="button" id="btn-admin-access" class="menu-row" onclick="abrirAdmin()"><span class="menu-row-in"><span class="mr-ico"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7L12 3z"/></svg></span><span class="mr-txt"><b>Panel de administración</b><small>Usuarios, licencias, paritarias y feriados</small></span><span class="mr-chev"><svg class="ico sm" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></span></button>
 <a class="menu-row" href="https://wa.me/5491135654094?text=Hola!%20Tengo%20una%20consulta%20sobre%20mi%20cuenta%20de%20Control%20Vigía" target="_blank" rel="noopener" ><span class="menu-row-in"><span class="mr-ico"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6a2 2 0 012-2h12a2 2 0 012 2v9a2 2 0 01-2 2H10l-5 4v-4H6a2 2 0 01-2-2V6z"/></svg></span><span class="mr-txt"><b>Soporte técnico</b><small>Escribinos por WhatsApp</small></span><span class="mr-chev"><svg class="ico sm" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></span></a>
@@ -3014,6 +3069,7 @@ body.light-mode #admin-container .admin-section-header h3,body.light-mode #admin
             if (window.unsubAviso) { window.unsubAviso(); window.unsubAviso = null; }
             window._configCargado = false;
             window._configListo = false;
+            detenerRecordatorios();
             // Limpiar campos de UI
             const ids = ['vigiNombre','vigiApellido','lista'];
             ids.forEach(id => { const el = document.getElementById(id); if(el) el.value !== undefined ? el.value = '' : el.innerHTML = ''; });
@@ -3026,7 +3082,7 @@ body.light-mode #admin-container .admin-section-header h3,body.light-mode #admin
             const aviso = document.getElementById('aviso-global');
             if(aviso) aviso.style.display = 'none';
             // Cerrar modales abiertos
-            ['modal-pago-licencia','modal-perfil','modal-config','custom-modal'].forEach(id => {
+            ['modal-pago-licencia','modal-perfil','modal-config','modal-recordatorios','custom-modal'].forEach(id => {
                 const el = document.getElementById(id);
                 if(el) el.style.display = 'none';
             });
@@ -3041,6 +3097,184 @@ body.light-mode #admin-container .admin-section-header h3,body.light-mode #admin
         }
         loading.style.opacity = '0'; setTimeout(() => loading.style.display = 'none', 500);
     });
+
+    // ====== RECORDATORIOS (cargar la guardia y renovar la licencia) ======
+    // Dentro de la app: tarjeta en Inicio con los días recientes sin nada cargado.
+    // Con la app cerrada: evento en el calendario del usuario. La web no puede programar
+    // notificaciones por su cuenta sin un servidor que las envíe.
+    const REC_DIAS_ATRAS = 7;
+    const REC_LICENCIA_DIAS_ANTES = 3;
+    let recDesuscribir = null;
+    let recDiaSuscripto = null;
+    let recTurnos = null; // null hasta que responde el servidor
+    let recDiasFaltantes = [];
+
+    const recFmt = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const recDiaRelativo = (n) => { const h = new Date(); return recFmt(new Date(h.getFullYear(), h.getMonth(), h.getDate() + n)); };
+    const recClave = (nombre) => `cv_rec_${nombre}_${window.currentUser ? window.currentUser.uid : ''}`;
+    const recLeer = (nombre) => { try { return localStorage.getItem(recClave(nombre)); } catch (e) { return null; } };
+    const recGuardar = (nombre, valor) => { try { localStorage.setItem(recClave(nombre), valor); } catch (e) { /* modo privado */ } };
+    const recFrancos = () => { try { return JSON.parse(recLeer('francos')) || []; } catch (e) { return []; } };
+
+    function detenerRecordatorios() {
+        if (recDesuscribir) recDesuscribir();
+        recDesuscribir = null;
+        recDiaSuscripto = null;
+        recTurnos = null;
+        window._licenciaExpira = null;
+        renderRecordatorioGuardia();
+    }
+
+    function iniciarRecordatorios() {
+        if (!window.currentUser) return;
+        if (recDesuscribir) recDesuscribir();
+        recTurnos = null;
+        recDiaSuscripto = recDiaRelativo(0);
+        // Consulta propia porque window.turnos solo tiene el mes que se está mirando.
+        const q = query(
+            collection(db, "usuarios", window.currentUser.uid, "turnos"),
+            where("f", "<", recDiaSuscripto),
+            orderBy("f", "desc"),
+            limit(10)
+        );
+        recDesuscribir = onSnapshot(q, { includeMetadataChanges: true }, (snap) => {
+            // La copia local puede estar incompleta: esperamos al servidor para no avisar de más.
+            if (snap.metadata.fromCache && recTurnos === null) return;
+            recTurnos = snap.docs.map(d => d.data().f);
+            renderRecordatorioGuardia();
+        }, (e) => console.warn("Recordatorio de guardia no disponible:", e));
+    }
+
+    function renderRecordatorioGuardia() {
+        const caja = document.getElementById('rec-guardia');
+        recDiasFaltantes = [];
+        // Sin ninguna guardia cargada (usuario nuevo) no hay nada que recordar.
+        if (window.currentUser && recTurnos && recTurnos.length && recLeer('activo') !== 'no') {
+            const masViejo = recTurnos[recTurnos.length - 1];
+            const francos = recFrancos();
+            for (let n = -REC_DIAS_ATRAS; n <= -1; n++) {
+                const f = recDiaRelativo(n);
+                if (f > masViejo && !recTurnos.includes(f) && !francos.includes(f)) recDiasFaltantes.push(f);
+            }
+        }
+        const dias = document.getElementById('rec-guardia-dias');
+        dias.innerHTML = '';
+        recDiasFaltantes.forEach((f) => {
+            const d = new Date(f + "T00:00:00");
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.textContent = `${diaAbrev(d)} ${d.getDate()}/${d.getMonth() + 1}`;
+            b.addEventListener('click', () => cargarGuardiaDelDia(f));
+            dias.appendChild(b);
+        });
+        document.getElementById('rec-guardia-francos').innerText = recDiasFaltantes.length === 1 ? "No trabajé ese día" : "No trabajé esos días";
+        caja.style.display = recDiasFaltantes.length ? 'block' : 'none';
+    }
+
+    function cargarGuardiaDelDia(f) {
+        const [anio, mes] = f.split('-').map(Number);
+        const delta = (anio - window.fechaFiltro.getFullYear()) * 12 + (mes - 1 - window.fechaFiltro.getMonth());
+        if (delta !== 0) window.cambiarMes(delta);
+        else window.cancelarEdicion();
+        document.getElementById('fecha').value = f;
+        window.detectarFeriadoAutomatico();
+        window.irATab('guardias');
+        document.getElementById('main-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    window.marcarFrancosRecordatorio = function() {
+        const limite = recDiaRelativo(-REC_DIAS_ATRAS);
+        recGuardar('francos', JSON.stringify([...recFrancos().filter(f => f >= limite), ...recDiasFaltantes]));
+        renderRecordatorioGuardia();
+    }
+
+    window.cambiarRecordatorioGuardia = function(activo) {
+        recGuardar('activo', activo ? 'si' : 'no');
+        renderRecordatorioGuardia();
+    }
+
+    // Si la app quedó abierta en segundo plano y cambió el día, volvemos a mirar.
+    document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && recDiaSuscripto && recDiaSuscripto !== recDiaRelativo(0)) iniciarRecordatorios();
+    });
+
+    // Tres días antes del vencimiento a las 10; si ya pasó, mañana a las 10. null si no llega a tiempo.
+    function fechaAvisoLicencia() {
+        if (!window._licenciaExpira) return null;
+        const vence = new Date(window._licenciaExpira);
+        const ahora = new Date();
+        let aviso = new Date(vence.getFullYear(), vence.getMonth(), vence.getDate() - REC_LICENCIA_DIAS_ANTES, 10, 0);
+        if (aviso <= ahora) aviso = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate() + 1, 10, 0);
+        return aviso < vence ? aviso : null;
+    }
+
+    window.abrirModalRecordatorios = function() {
+        document.getElementById('rec-activo').checked = recLeer('activo') !== 'no';
+        document.getElementById('rec-hora').value = recLeer('hora') || '20:00';
+        const aviso = fechaAvisoLicencia();
+        const corta = (d) => `${d.getDate()}/${d.getMonth() + 1}`;
+        let texto = "Tu licencia no tiene fecha de vencimiento, así que no hace falta recordatorio.";
+        if (window._licenciaExpira) {
+            texto = `Tu licencia vence el ${corta(new Date(window._licenciaExpira))}. `;
+            texto += aviso
+                ? `El calendario te lo recuerda el ${corta(aviso)} a las 10:00. Cuando renueves, volvé a agregarlo con la fecha nueva.`
+                : "Queda muy poco: conviene renovarla ahora desde Mi perfil y licencia.";
+        }
+        document.getElementById('rec-licencia-texto').innerText = texto;
+        document.getElementById('rec-licencia-botones').style.display = aviso ? 'block' : 'none';
+        document.getElementById('modal-recordatorios').style.display = 'flex';
+    }
+    window.cerrarModalRecordatorios = function() { document.getElementById('modal-recordatorios').style.display = 'none'; }
+
+    window.agendarRecordatorio = function(tipo, destino) {
+        let inicio, titulo, detalle, regla = '';
+        if (tipo === 'guardia') {
+            const hora = document.getElementById('rec-hora').value;
+            if (!hora) return window.showToast("⚠️ Elegí la hora del aviso", "danger");
+            recGuardar('hora', hora);
+            const [h, m] = hora.split(':').map(Number);
+            inicio = new Date();
+            inicio.setHours(h, m, 0, 0);
+            if (inicio <= new Date()) inicio.setDate(inicio.getDate() + 1);
+            titulo = "Cargar la guardia en Control Vigía";
+            detalle = "Si hoy trabajaste, cargá tu guardia en Control Vigía.";
+            regla = 'RRULE:FREQ=DAILY';
+        } else {
+            inicio = fechaAvisoLicencia();
+            if (!inicio) return;
+            const vence = new Date(window._licenciaExpira);
+            titulo = "Renovar la licencia de Control Vigía";
+            detalle = `Tu licencia vence el ${vence.getDate()}/${vence.getMonth() + 1}.`;
+        }
+        const fin = new Date(inicio.getTime() + 15 * 60000);
+        // Hora local sin zona: el calendario usa la del celular.
+        const fmt = (d) => `${recFmt(d).replace(/-/g, '')}T${String(d.getHours()).padStart(2, '0')}${String(d.getMinutes()).padStart(2, '0')}00`;
+
+        if (destino === 'google') {
+            const p = new URLSearchParams({ action: 'TEMPLATE', text: titulo, details: detalle, dates: `${fmt(inicio)}/${fmt(fin)}` });
+            if (regla) p.set('recur', regla);
+            window.open(`https://calendar.google.com/calendar/render?${p}`, '_blank', 'noopener');
+            return;
+        }
+        const lineas = [
+            'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Control Vigia//Recordatorios//ES', 'BEGIN:VEVENT',
+            `UID:${tipo}-${Date.now()}@control-vigia`,
+            `DTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d{3}/g, '')}`,
+            `DTSTART:${fmt(inicio)}`, `DTEND:${fmt(fin)}`, ...(regla ? [regla] : []),
+            `SUMMARY:${titulo}`, `DESCRIPTION:${detalle.replace(/,/g, '\\,')}`,
+            'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${titulo}`, 'TRIGGER:PT0M', 'END:VALARM',
+            'END:VEVENT', 'END:VCALENDAR', ''
+        ];
+        const url = URL.createObjectURL(new Blob([lineas.join('\r\n')], { type: 'text/calendar;charset=utf-8' }));
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `recordatorio-${tipo}.ics`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+        window.showToast("📅 Abrí el archivo descargado para agregarlo a tu calendario");
+    }
 
     // 🚀 CACHÉ DE USUARIOS: evita recargar la lista si no hubo nuevos registros
     window._adminCache = { totalGuardado: null, htmlGuardado: null, ultimoDoc: null, diaGuardado: null };
@@ -3841,6 +4075,7 @@ async function cargarDatosNube() {
                     const expira = configData.licencia_expira;
                     const esAdmin = window.currentUser.email.toLowerCase() === 'mafero171189@gmail.com';
                     const perfilTxt = document.getElementById('perfil-estado-licencia');
+                    window._licenciaExpira = (!esAdmin && expira) ? expira : null; // la usan los recordatorios
 
                     if (esAdmin) {
                         if(perfilTxt) { perfilTxt.innerText = "⭐ Cuenta Administrador"; perfilTxt.style.color = "var(--admin)"; }
@@ -3964,6 +4199,7 @@ async function cargarDatosNube() {
         window.precargarUltimoPuesto();
         window.inicializarAutocompletadoPuesto();
         suscribirTurnosMes(window.fechaFiltro);
+        iniciarRecordatorios();
     }
 
     window.mostrarPagoLicencia = function(bloquear = false) {
