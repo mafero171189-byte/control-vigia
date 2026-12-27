@@ -1675,6 +1675,13 @@ body.light-mode #admin-container .admin-section-header h3,body.light-mode #admin
 
     <!-- ===== INICIO ===== -->
     <section class="tab-panel active" id="tab-inicio" data-tab="inicio">
+        <div id="aviso-basico-manual" style="display:none; margin:0 0 12px 0; padding:10px 12px; background:rgba(245,158,11,0.12); border:1px solid var(--warning); border-radius:10px; font-size:0.8rem; color:var(--text-main); line-height:1.45; text-align:left;">
+            <div id="aviso-basico-manual-texto"></div>
+            <div style="display:flex; gap:8px; margin-top:8px;">
+                <button type="button" onclick="usarBasicoEscala()" style="flex:1; padding:10px 6px; border:none; border-radius:8px; background:var(--warning); color:#0f172a; font-weight:800; font-size:0.8rem; cursor:pointer;">Usar la escala</button>
+                <button type="button" onclick="mantenerBasicoManual()" style="flex:1; padding:10px 6px; border:1px solid var(--border); border-radius:8px; background:transparent; color:var(--text-main); font-weight:700; font-size:0.8rem; cursor:pointer;">Dejar el mío</button>
+            </div>
+        </div>
     <div id="banner-licencia" style="position: relative; background: linear-gradient(135deg, rgba(245, 158, 11, 0.1), rgba(239, 68, 68, 0.1)); border: 1px solid var(--warning); padding: 12px; border-radius: 12px; margin-bottom: 20px; display: none; text-align: center; cursor: pointer; transition: 0.3s;" onclick="mostrarPagoLicencia(false)">
         <button onclick="cerrarBannerLicencia(event)" style="position: absolute; top: 5px; right: 8px; background: transparent; border: none; color: var(--warning); font-size: 1rem; cursor: pointer; padding: 5px;">✕</button>
         <h4 style="margin: 0 0 5px; color: var(--warning); font-size: 0.9rem; text-transform: uppercase;">⚠️ Licencia de Prueba</h4>
@@ -2531,6 +2538,9 @@ body.light-mode #admin-container .admin-section-header h3,body.light-mode #admin
                 else auto = { b: 1085000, p: 180000, v: 545000, nr: 120000, vac: 21800 }; // Diciembre
         }
 
+        // Básico de la escala propia de este mes (no el arrastrado de abajo), para avisarle a quien cargó otro a mano
+        if (auto && auto.b > 0) v.basicoEscala = auto.b;
+
         // Después de dic-2026 todavía no hay paritaria cargada. Sin este arrastre la app
         // mostraría $0 en todo a partir de enero 2027 (a menos que el admin cargue los valores
         // o el usuario los ponga a mano). Arrastramos los últimos valores conocidos y marcamos
@@ -2559,6 +2569,46 @@ body.light-mode #admin-container .admin-section-header h3,body.light-mode #admin
         
         return v;
     };
+
+    // ⚠️ BÁSICO CARGADO A MANO: vale para todos los meses, así que cuando cambia la escala queda viejo
+    // sin que nadie se entere. Se avisa solo en el mes en curso y si la escala de ese mes está cargada.
+    // "Dejar el mío" lo oculta hasta que la escala vuelva a cambiar (se recuerda en este celular).
+    const claveBasicoManualOk = () => 'basico_manual_ok_' + (window.currentUser ? window.currentUser.uid : 'anon');
+    function actualizarAvisoBasicoManual() {
+        const aviso = document.getElementById('aviso-basico-manual');
+        if (!aviso) return;
+        const hoy = new Date();
+        const esMesActual = window.fechaFiltro.getMonth() === hoy.getMonth() && window.fechaFiltro.getFullYear() === hoy.getFullYear();
+        const manual = parseFloat((window.preciosGuardados || {}).basico);
+        const escala = window.obtenerValoresMes(hoy).basicoEscala;
+        let aceptado = null;
+        try { aceptado = localStorage.getItem(claveBasicoManualOk()); } catch (e) { /* modo privado */ }
+        const mostrar = esMesActual && !isNaN(manual) && !!escala && Math.abs(manual - escala) >= 1 && aceptado !== String(escala);
+        if (mostrar) {
+            const pesos = (n) => '$' + n.toLocaleString('es-AR', { maximumFractionDigits: 2 });
+            document.getElementById('aviso-basico-manual-texto').innerHTML = `⚠️ <b>Revisá tu sueldo básico.</b> Cargaste a mano <b>${pesos(manual)}</b> y la escala de Vigilador General de ${window.meses[hoy.getMonth()].toLowerCase()} es <b>${pesos(escala)}</b>. Tu sueldo se está calculando con el tuyo.`;
+        }
+        aviso.style.display = mostrar ? 'block' : 'none';
+    }
+    window.mantenerBasicoManual = function() {
+        try { localStorage.setItem(claveBasicoManualOk(), String(window.obtenerValoresMes(new Date()).basicoEscala)); } catch (e) { /* modo privado */ }
+        document.getElementById('aviso-basico-manual').style.display = 'none';
+        window.showToast("👍 Seguimos con tu básico. Te avisamos si la escala cambia.");
+    }
+    window.usarBasicoEscala = async function() {
+        if (!window.currentUser || !window._configListo) return;
+        const anteriores = window.preciosGuardados;
+        window.preciosGuardados = { ...anteriores, basico: '' }; // vacío = automático según la escala de cada mes
+        actualizarUI();
+        try {
+            await setDoc(doc(db, "usuarios", window.currentUser.uid, "config", "datos"), { precios: window.preciosGuardados }, { merge: true });
+            window.showToast("✅ Listo: tu básico ahora sigue la escala");
+        } catch (e) {
+            window.preciosGuardados = anteriores;
+            actualizarUI();
+            window.showToast("⚠️ No se pudo guardar el cambio", "danger");
+        }
+    }
 
     window.abrirModalCambiarClave = function() {
         document.getElementById('nueva-clave-1').value = '';
@@ -4197,7 +4247,7 @@ async function cargarDatosNube() {
             const v = window.obtenerValoresMes(fechaMes);
             const antigMonto = v.basico * (v.antiguedadAños / 100);
             const baseHabitual = v.basico + v.presentismo + antigMonto;
-            const valorHoraNoct = baseHabitual / 1000;
+            const valorHoraNoct = !isNaN(v.noct) ? Number(v.noct) : baseHabitual / 1000; // a mano si lo cargó, igual que "Mi sueldo"
             const valorHoraNormal = baseHabitual / v.horasBase;
             const recargoFeriado = v.tipoFeriado === "50" ? 0.5 : 1;
             const valorPlusLeyCorrecto = (baseHabitual / 25) - (baseHabitual / 30);
@@ -5936,6 +5986,7 @@ window.actualizarDiasUsuario = async function(uid, nuevaFechaIso) {
         
         const avisoDesact = document.getElementById('aviso-valores-desactualizados');
         if (avisoDesact) avisoDesact.style.display = valMes.valoresDesactualizados ? 'block' : 'none';
+        actualizarAvisoBasicoManual();
         const avisoAporte = document.getElementById('aviso-aporte-pendiente');
         if (avisoAporte) avisoAporte.style.display = (!valMes.aporteSolidarioRespondido && aporteSolidarioVigente) ? 'block' : 'none';
         const avisoApc = document.getElementById('aviso-apc');
