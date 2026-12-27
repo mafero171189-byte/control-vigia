@@ -43,11 +43,7 @@
         }
         
         /* --- LANDING PAGE --- */
-        @keyframes lp-glow  { 0%,100%{ opacity:.6; } 50%{ opacity:1; } }
-        @keyframes lp-float { 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-7px); } }
         @keyframes lp-in    { from{ opacity:0; transform:translateY(30px); } to{ opacity:1; transform:translateY(0); } }
-        @keyframes lp-scan  { 0%{ transform:translateY(-100%); } 100%{ transform:translateY(100vh); } }
-        @keyframes lp-bar   { from{ width:0; } to{ width:100%; } }
 
         #landing-page {
             display:flex; flex-direction:column; align-items:center;
@@ -62,12 +58,6 @@
                 linear-gradient(90deg, rgba(56,189,248,0.05) 1px, transparent 1px);
             background-size:50px 50px;
         }
-        /* Línea de scan */
-        .lp-scan {
-            position:fixed; left:0; right:0; height:2px; z-index:0; pointer-events:none;
-            background:linear-gradient(90deg, transparent, rgba(56,189,248,0.4), transparent);
-            animation: lp-scan 6s linear infinite;
-        }
         /* Glow superior */
         .lp-glow-top {
             position:fixed; top:0; left:50%; transform:translateX(-50%);
@@ -77,120 +67,16 @@
 
         .landing-inner {
             position:relative; z-index:1; width:100%; max-width:430px;
-            padding:44px 20px 56px; box-sizing:border-box;
+            padding:22px 20px 36px; box-sizing:border-box;
             animation: lp-in .7s cubic-bezier(.16,1,.3,1) both;
         }
 
-        /* ── HERO ── */
-        .lp-logo-wrap {
-            position:relative; width:96px; height:96px; margin:0 auto 24px;
-        }
-        .lp-logo-ring {
-            position:absolute; inset:-8px; border-radius:30px;
-            border:1px solid rgba(56,189,248,0.3);
-            animation: lp-float 4s ease-in-out infinite;
-        }
-        .lp-logo-ring2 {
-            position:absolute; inset:-16px; border-radius:36px;
-            border:1px solid rgba(56,189,248,0.12);
-            animation: lp-float 4s ease-in-out infinite reverse;
-        }
-        .lp-logo {
-            width:96px; height:96px; border-radius:24px;
-            background:linear-gradient(145deg, #0e2040, #0a1628);
-            border:2px solid rgba(56,189,248,0.5);
-            display:flex; align-items:center; justify-content:center; font-size:2.6rem;
-            box-shadow:0 0 40px rgba(56,189,248,0.25), inset 0 1px 0 rgba(255,255,255,0.06);
-            position:relative; z-index:1;
-        }
-        .lp-chip {
-            display:inline-flex; align-items:center; gap:7px;
-            background:rgba(56,189,248,0.08); border:1px solid rgba(56,189,248,0.25);
-            padding:6px 14px; border-radius:50px; margin-bottom:14px;
-            font-size:0.7rem; font-weight:800; letter-spacing:2.5px;
-            color:var(--accent); text-transform:uppercase;
-        }
-        .lp-chip-dot { width:6px; height:6px; border-radius:50%; background:var(--success); box-shadow:0 0 6px var(--success); animation:lp-glow 2s infinite; }
-        .lp-title {
-            font-size:3.2rem; font-weight:900; letter-spacing:4px; line-height:.95;
-            text-transform:uppercase; margin:0 0 4px;
-            background:linear-gradient(160deg, #fff 20%, #38bdf8 60%, #818cf8 100%);
-            -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
-        }
-        .lp-sub {
-            font-size:0.72rem; font-weight:700; letter-spacing:3px; color:var(--text-dim);
-            text-transform:uppercase; margin:0 0 20px; opacity:.7;
-        }
-        .lp-desc {
-            font-size:0.93rem; color:var(--text-dim); line-height:1.7;
-            max-width:320px; margin:0 auto 28px;
-        }
-        .lp-desc strong { color:var(--text-main); font-weight:700; }
-
-        /* ── UPSRA HERO BANNER ── */
-        .lp-upsra-banner {
-            background:linear-gradient(135deg, rgba(34,197,94,0.12), rgba(56,189,248,0.08));
-            border:1px solid rgba(34,197,94,0.35); border-radius:16px;
-            padding:16px 18px; margin-bottom:20px; text-align:left;
-            position:relative; overflow:hidden;
-        }
-        .lp-upsra-banner::before {
-            content:''; position:absolute; left:0; top:0; bottom:0; width:3px;
-            background:linear-gradient(to bottom, var(--success), var(--accent));
-            border-radius:3px 0 0 3px;
-        }
-        .lp-upsra-banner-title {
-            font-size:0.72rem; font-weight:800; letter-spacing:2px; text-transform:uppercase;
-            color:var(--success); margin:0 0 4px 10px; display:flex; align-items:center; gap:7px;
-        }
-        .lp-upsra-banner-body {
-            font-size:0.88rem; color:var(--text-main); font-weight:600; margin:0 0 12px 10px; line-height:1.5;
-        }
-        .lp-upsra-pills { display:flex; flex-wrap:wrap; gap:6px; margin-left:10px; }
-        .lp-upsra-disclaimer {
-            font-size:0.68rem; color:var(--text-dim); margin:12px 0 0 10px; line-height:1.4;
-        }
         .lp-pill {
             background:rgba(56,189,248,0.08); border:1px solid rgba(56,189,248,0.18);
             border-radius:50px; padding:4px 11px; font-size:0.72rem; font-weight:700;
             color:var(--accent); display:flex; align-items:center; gap:5px;
         }
 
-        /* ── STATS ── */
-        .lp-stats { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:20px; }
-        .lp-stat {
-            background:rgba(30,41,59,0.6); border:1px solid rgba(56,189,248,0.12);
-            border-radius:14px; padding:14px 8px; text-align:center; backdrop-filter:blur(6px);
-        }
-        .lp-stat-num { font-size:1.6rem; font-weight:900; color:var(--accent); display:block; line-height:1; }
-        .lp-stat-lbl { font-size:0.65rem; font-weight:700; color:var(--text-dim); text-transform:uppercase; letter-spacing:.5px; margin-top:4px; display:block; line-height:1.3; }
-
-        /* ── FEATURES ── */
-        .features-grid { display:grid; grid-template-columns:repeat(2, 1fr); gap:8px; margin-bottom:24px; }
-        .feature-card {
-            background:rgba(15,23,42,0.7); border:1px solid rgba(255,255,255,0.07);
-            padding:12px; border-radius:14px;
-            display:flex; flex-direction:column; align-items:flex-start; gap:8px; text-align:left;
-            backdrop-filter:blur(8px); transition:.2s;
-            border-left:3px solid rgba(56,189,248,0.3);
-        }
-        .feat-icon { font-size:1.3rem; flex-shrink:0; width:30px; text-align:center; }
-        .feat-text h4 { margin:0 0 3px; color:var(--text-main); font-size:0.78rem; font-weight:800; line-height:1.25; }
-        .feat-text p { margin:0; font-size:0.68rem; color:var(--text-dim); line-height:1.4; }
-        @media (min-width:460px) {
-            .features-grid { grid-template-columns:repeat(3, 1fr); }
-        }
-
-        /* ── SEPARADOR ── */
-        .lp-divider {
-            display:flex; align-items:center; gap:12px; margin:24px 0 20px; color:var(--text-dim);
-            font-size:0.75rem; font-weight:700; letter-spacing:1px; text-transform:uppercase;
-        }
-        .lp-divider::before, .lp-divider::after {
-            content:''; flex:1; height:1px;
-            background:linear-gradient(90deg, transparent, rgba(56,189,248,0.2), transparent);
-        }
-        
         .auth-box { background: var(--card-bg); padding: 30px 25px; border-radius: 20px; border: 1px solid var(--accent); width: 100%; max-width: 380px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); box-sizing: border-box; }
         .auth-box h3 { margin-top: 0; margin-bottom: 20px; color: var(--text-main); font-size: 1.3rem; }
         
@@ -810,24 +696,40 @@ body.light-mode .bottom-nav { background:rgba(255,255,255,.94); }
 
 /* ---- Pantalla de ingreso ---- */
 #landing-page { background:var(--bg-color) !important; }
-.lp-scan { display:none; }
 .lp-grid { background-image:linear-gradient(rgba(67,199,244,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(67,199,244,.035) 1px, transparent 1px) !important; }
 .lp-glow-top { background:radial-gradient(ellipse at top, rgba(67,199,244,.10) 0%, transparent 70%) !important; }
-.lp-logo-ring, .lp-logo-ring2 { animation:none !important; opacity:.5; }
-.lp-logo { background:var(--card-bg) !important; border:1px solid var(--border) !important; box-shadow:none !important; border-radius:26px; }
-.lp-chip { background:var(--card-bg); border-color:var(--border); letter-spacing:1.6px; }
-.lp-chip-dot { animation:none; box-shadow:none; }
-.lp-title { background:none !important; -webkit-text-fill-color:var(--text-main) !important; color:var(--text-main); font-size:2.8rem; letter-spacing:3px; }
-.lp-upsra-banner { background:var(--card-bg); border-color:var(--border); border-radius:18px; }
-.lp-upsra-banner::before { background:var(--accent); }
-.lp-upsra-banner-title { color:var(--accent); }
 .lp-pill { background:var(--input-bg); border-color:var(--border); }
-.lp-stat { background:var(--card-bg); border-color:var(--border) !important; border-radius:16px; }
-.feature-card { background:var(--card-bg); border:1px solid var(--border); border-left:3px solid var(--accent); border-radius:16px; }
-.feat-icon { filter:saturate(.6); opacity:.9; }
+.lp-brand { display:flex; align-items:center; justify-content:center; gap:10px; margin-bottom:30px; font-size:1.1rem; font-weight:800; letter-spacing:2px; }
+.lp-logo { width:42px; height:42px; border-radius:13px; background:var(--card-bg); border:1px solid var(--border); color:var(--accent); display:flex; align-items:center; justify-content:center; }
+.lp-title { font-size:1.85rem; line-height:1.18; font-weight:800; letter-spacing:-.5px; margin:0 0 12px; text-wrap:balance; }
+.lp-desc { font-size:1rem; line-height:1.5; color:var(--text-dim); max-width:330px; margin:0 auto 24px; text-wrap:balance; }
+.lp-btn { display:block; width:100%; box-sizing:border-box; padding:16px; margin-bottom:10px; border-radius:14px; border:1px solid var(--accent); background:var(--accent); color:#06121F; font-size:1.05rem; font-weight:800; cursor:pointer; }
+.lp-btn.sec { background:transparent; color:var(--accent); }
+.lp-btn:active { transform:scale(.98); }
+.lp-precio { font-size:.92rem; color:var(--text-dim); margin:14px 0 30px; }
+.lp-precio b { color:var(--text-main); }
+.features-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-bottom:12px; }
+.feature-card { background:var(--card-bg); border:1px solid var(--border); border-radius:16px; padding:14px; text-align:left; }
+.feature-card svg { display:block; margin-bottom:10px; color:var(--accent); }
+.feature-card h3 { margin:0 0 4px; font-size:.95rem; line-height:1.25; font-weight:800; }
+.feature-card p, .lp-mas-lista p, .lp-escala p { margin:0; font-size:.82rem; line-height:1.4; color:var(--text-dim); }
+.lp-mas { border:1px solid var(--border); border-radius:14px; margin-bottom:24px; text-align:left; }
+.lp-mas summary { display:flex; align-items:center; justify-content:center; gap:8px; padding:13px; font-size:.92rem; font-weight:700; cursor:pointer; list-style:none; }
+.lp-mas summary::-webkit-details-marker { display:none; }
+.lp-mas summary svg { color:var(--accent); transition:transform .2s; }
+.lp-mas[open] summary svg { transform:rotate(180deg); }
+.lp-mas-lista { padding:0 16px 4px; }
+.lp-mas-lista div { padding:12px 0; border-top:1px solid var(--border); }
+.lp-mas-lista h3, .lp-escala h3 { margin:0 0 3px; font-size:.92rem; font-weight:700; }
+.lp-escala { background:var(--card-bg); border:1px solid var(--border); border-radius:16px; padding:14px 16px; margin-bottom:28px; text-align:left; }
+.landing-inner .auth-box { max-width:none; padding:24px 20px; scroll-margin-top:16px; }
+.auth-options { gap:8px 10px; flex-wrap:wrap; margin-top:8px; }
+.remember-me { gap:8px; margin:0; font-size:.85rem; white-space:nowrap; }
+.remember-me input { width:18px; height:18px; margin:0; padding:0; }
+.forgot-password { font-size:.85rem; white-space:nowrap; }
 .auth-box { background:var(--card-bg); border:1px solid var(--border); border-radius:22px; box-shadow:0 20px 50px rgba(0,0,0,.4); }
 .auth-input { border-radius:14px; background:var(--input-bg); }
-.btn-soporte-lp { border-radius:14px; border-color:var(--border); background:var(--card-bg); }
+.btn-soporte-lp { box-sizing:border-box; width:fit-content; margin-top:14px; padding:8px 14px; gap:6px; border:1px solid var(--border); border-radius:50px; background:transparent; font-size:.78rem; font-weight:600; }
 .lo-icon { animation:none; }
 
 /* ---- Panel de administración ---- */
@@ -1614,106 +1516,63 @@ body:not(.light-mode) input[type="date"]::-webkit-calendar-picker-indicator{filt
 
   <!-- Capas decorativas de fondo -->
   <div class="lp-grid"></div>
-  <div class="lp-scan"></div>
   <div class="lp-glow-top"></div>
 
   <div class="landing-inner">
 
-    <!-- LOGO -->
-    <div class="lp-logo-wrap">
-      <div class="lp-logo-ring2"></div>
-      <div class="lp-logo-ring"></div>
-      <div class="lp-logo"><svg viewBox="0 0 24 24" width="46" height="46" fill="none" stroke="#43C7F4" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg></div>
+    <!-- MARCA -->
+    <div class="lp-brand">
+      <div class="lp-logo"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg></div>
+      CONTROL VIGÍA
     </div>
 
-    <!-- CHIP -->
-    <div class="lp-chip"><span class="lp-chip-dot"></span>Personal de Seguridad</div>
+    <h1 class="lp-title">Cargá tus guardias y controlá que te paguen bien</h1>
+    <p class="lp-desc">La app para personal de seguridad, con la escala UPSRA 2026 ya cargada.</p>
 
-    <!-- TÍTULO -->
-    <h1 class="lp-title">CONTROL<br>VIGÍA</h1>
-    <p class="lp-sub">Sistema de Gestión de Guardia</p>
+    <!-- ACCESOS -->
+    <button type="button" class="lp-btn" onclick="irAlFormulario(true)">Probar <span class="lp-dias-num">30</span> días gratis</button>
+    <button type="button" class="lp-btn sec" onclick="irAlFormulario(false)">Ingresar</button>
+    <p class="lp-precio"><b><span class="lp-dias-num">30</span> días gratis</b><span id="lp-precio-luego" style="display: none;">, después <span id="lp-precio-text"></span> por mes</span></p>
 
-    <!-- DESCRIPCIÓN -->
-    <p class="lp-desc">
-      Controlá tus horas, calculá tu sueldo y verificá cada centavo de tu recibo.<br>
-      <strong>Con la escala salarial vigente según Paritarias UPSRA 2026.</strong>
-    </p>
-
-    <!-- BANNER UPSRA -->
-    <div class="lp-upsra-banner">
-      <p class="lp-upsra-banner-title">⚖️ Escala Salarial UPSRA 2026</p>
-      <p class="lp-upsra-banner-body">Valores paritarios cargados automáticamente. Solo ingresá tus años de antigüedad y el sistema calcula todo.</p>
-      <div class="lp-upsra-pills">
-        <span class="lp-pill">💵 Básico</span>
-        <span class="lp-pill">🌙 Nocturno</span>
-        <span class="lp-pill">📅 Feriados</span>
-        <span class="lp-pill">⏱️ Horas Extra</span>
-        <span class="lp-pill">🏅 Antigüedad</span>
-        <span class="lp-pill">🎁 Presentismo</span>
-        <span class="lp-pill">🚗 Viático</span>
-      </div>
-      <p class="lp-upsra-disclaimer">⚠️ Control Vigía es una herramienta independiente. No es una aplicación oficial de UPSRA.</p>
-    </div>
-
-    <!-- STATS -->
-    <div class="lp-stats">
-      <div class="lp-stat" style="border-color: var(--warning);">
-        <span class="lp-stat-num" id="lp-dias-num" style="color: var(--warning);">30</span>
-        <span class="lp-stat-lbl">Días Gratis</span>
-      </div>
-      <div class="lp-stat">
-        <span class="lp-stat-num">☁️</span>
-        <span class="lp-stat-lbl">Datos en la nube</span>
-      </div>
-      <div class="lp-stat">
-        <span class="lp-stat-num" style="font-size: 1.1rem; padding-top: 5px;" id="lp-precio-text">...</span>
-        <span class="lp-stat-lbl">Mensuales luego</span>
-      </div>
-    </div>
-
-
-    <!-- FEATURES -->
+    <!-- LO PRINCIPAL -->
     <div class="features-grid">
       <div class="feature-card">
-        <span class="feat-icon">🔐</span>
-        <div class="feat-text"><h4>Cuenta privada y segura</h4><p>Tus datos solo los ves vos. Acceso con usuario y contraseña.</p></div>
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6.5 12h.01M17.5 12h.01"/></svg>
+        <h3>Sueldo al instante</h3><p>Bruto, neto, extras, nocturnas y feriados.</p>
       </div>
       <div class="feature-card">
-        <span class="feat-icon">💰</span>
-        <div class="feat-text"><h4>Sueldo calculado al instante</h4><p>Bruto, neto, extras, feriados y antigüedad en un solo lugar. Compatible con Preventivo de Crisis (APC).</p></div>
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 11l2 2 4-4"/></svg>
+        <h3>Compará tu recibo</h3><p>Si te falta plata, armá el PDF de reclamo.</p>
       </div>
       <div class="feature-card">
-        <span class="feat-icon">📉</span>
-        <div class="feat-text"><h4>Preventivo de Crisis (APC)</h4><p>Si tu empresa aplica el esquema APC Ley 24.013, activalo en Configuración y el neto te va a dar igual que en el recibo.</p></div>
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M9 15l2 2 4-4"/></svg>
+        <h3>Aguinaldo y vacaciones</h3><p>Cuánto y cuántos días te corresponden.</p>
       </div>
       <div class="feature-card">
-        <span class="feat-icon">🤝</span>
-        <div class="feat-text"><h4>Aporte Solidario 2%</h4><p>Se descuenta solo si no estás afiliado a UPSRA. Si sos afiliado, no corresponde y la app no lo aplica.</p></div>
-      </div>
-      <div class="feature-card">
-        <span class="feat-icon">🗓️</span>
-        <div class="feat-text"><h4>Cada día, como corresponde</h4><p>Día normal, vacaciones, licencia, falta sin aviso o suspensión: cada uno se calcula distinto, sin que hagas nada extra.</p></div>
-      </div>
-      <div class="feature-card">
-        <span class="feat-icon">📅</span>
-        <div class="feat-text"><h4>Feriados siempre actualizados</h4><p>El calendario de feriados se carga y se mantiene al día para todos los usuarios, automáticamente.</p></div>
-      </div>
-      <div class="feature-card">
-        <span class="feat-icon">📋</span>
-        <div class="feat-text"><h4>Historial mensual completo</h4><p>Todos tus turnos organizados mes a mes, siempre disponibles.</p></div>
-      </div>
-      <div class="feature-card">
-        <span class="feat-icon">📄</span>
-        <div class="feat-text"><h4>Reporte en PDF</h4><p>Del mes o del año completo, con cada turno, horario, horas nocturnas y feriados detallados.</p></div>
-      </div>
-      <div class="feature-card">
-        <span class="feat-icon">🧰</span>
-        <div class="feat-text"><h4>Más herramientas</h4><p>Comparación con tu recibo real y calculadora de aguinaldo (SAC), incluidas.</p></div>
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/></svg>
+        <h3>Guardias en segundos</h3><p>Elegí el puesto y el horario con un toque.</p>
       </div>
     </div>
 
-    <!-- DIVIDER -->
-    <div class="lp-divider">Ingresá a tu cuenta</div>
+    <!-- EL RESTO, PLEGADO -->
+    <details class="lp-mas">
+      <summary>Ver todo lo que hace <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
+      <div class="lp-mas-lista">
+        <div><h3>Preventivo de Crisis (APC)</h3><p>Si tu empresa aplica el esquema APC Ley 24.013, activalo en Configuración y el neto te va a dar igual que en el recibo.</p></div>
+        <div><h3>Aporte Solidario 2%</h3><p>Se descuenta solo si no estás afiliado a UPSRA. Si sos afiliado, no corresponde y la app no lo aplica.</p></div>
+        <div><h3>Cada día, como corresponde</h3><p>Día normal, vacaciones, licencia, falta sin aviso o suspensión: cada uno se calcula distinto, sin que hagas nada extra.</p></div>
+        <div><h3>Feriados siempre actualizados</h3><p>El calendario se mantiene al día para todos, automáticamente.</p></div>
+        <div><h3>Historial mensual completo</h3><p>Todos tus turnos organizados mes a mes, siempre disponibles.</p></div>
+        <div><h3>Reporte en PDF</h3><p>Del mes o del año completo, con cada turno, horario, horas nocturnas y feriados detallados.</p></div>
+        <div><h3>Cuenta privada y datos en la nube</h3><p>Entrás con tu correo y tu contraseña, y tus guardias quedan guardadas aunque cambies de celular.</p></div>
+      </div>
+    </details>
+
+    <!-- ESCALA UPSRA -->
+    <div class="lp-escala">
+      <h3>Escala UPSRA 2026 incluida</h3>
+      <p>Poné tu antigüedad y la app calcula el resto. Control Vigía es independiente, no es una app oficial de UPSRA.</p>
+    </div>
 
     <!-- AUTH BOX -->
     <div class="auth-box">
@@ -1740,7 +1599,7 @@ body:not(.light-mode) input[type="date"]::-webkit-calendar-picker-indicator{filt
         <button id="btn-toggle-auth" class="auth-switch" onclick="toggleAuthMode()">¿No tenés cuenta? <b>Registrate gratis</b></button>
     </div>
     <a href="https://wa.me/5491135654094?text=Hola!%20Necesito%20soporte%20con%20la%20App%20Control%20Vigía" target="_blank" class="btn-soporte-lp">
-        💬 ¿Necesitás ayuda? Contactar Soporte
+        💬 ¿Necesitás ayuda?
     </a>
   </div>
 </div>
@@ -2278,8 +2137,11 @@ body:not(.light-mode) input[type="date"]::-webkit-calendar-picker-indicator{filt
         }
         
         // Textos del usuario (Se pone "Consultar" en vez de "..." si falla la base de datos)
-        if(document.getElementById('lp-dias-num')) document.getElementById('lp-dias-num').innerText = window.globalLicencias.dias_prueba || 30;
-        if(document.getElementById('lp-precio-text')) document.getElementById('lp-precio-text').innerText = precioMostrado || "Consultar";
+        document.querySelectorAll('.lp-dias-num').forEach(el => el.innerText = window.globalLicencias.dias_prueba || 30);
+        // En la página de entrada el precio solo aparece cuando hay un monto cargado
+        const hayPrecio = /\d/.test(precioMostrado);
+        document.getElementById('lp-precio-text').innerText = precioMostrado;
+        document.getElementById('lp-precio-luego').style.display = hayPrecio ? 'inline' : 'none';
         if(document.getElementById('ui-precio-lic')) document.getElementById('ui-precio-lic').innerText = precioMostrado || "Consultar";
         if(document.getElementById('ui-cbu-lic')) document.getElementById('ui-cbu-lic').innerText = window.globalLicencias.cbu || "No configurado";
         
@@ -3049,6 +2911,13 @@ body:not(.light-mode) input[type="date"]::-webkit-calendar-picker-indicator{filt
         document.getElementById('auth-nombre').style.display = esModoRegistro ? "block" : "none";
         document.getElementById('auth-email-confirm').style.display = esModoRegistro ? "block" : "none";
         document.getElementById('btn-forgot-pwd').style.display = esModoRegistro ? "none" : "block"; 
+    }
+
+    // Botones de arriba de la página de entrada: llevan al formulario ya en el modo correcto
+    window.irAlFormulario = function(registro) {
+        if (esModoRegistro !== registro) window.toggleAuthMode();
+        document.querySelector('#landing-page .auth-box').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        document.getElementById(registro ? 'auth-nombre' : 'auth-email').focus({ preventScroll: true });
     }
 
     // 🔴 CORRECCIÓN: Manejo de Race Condition al registrar
