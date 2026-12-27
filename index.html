@@ -883,6 +883,13 @@ html.montos-ocultos .btn-ojo .ojo-tachado{display:block}
 .hist-resumen .monto-fila{justify-content:flex-end;margin-right:-8px}
 .hist-resumen .btn-ojo{width:36px;height:32px}
 
+/* ---- Novedades ---- */
+.nov-fecha{color:var(--text-dim);font-size:.78rem;text-align:center;margin:0 0 10px}
+.nov-item{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--border)}
+.nov-item > span{font-size:1.25rem;line-height:1.3;flex:0 0 28px;text-align:center}
+.nov-item b{display:block;font-size:.92rem;color:var(--text-main)}
+.nov-item small{display:block;font-size:.8rem;line-height:1.4;color:var(--text-dim);margin-top:2px}
+
 /* ---- Horarios con un toque ---- */
 #horarios-rapidos{grid-column:span 2;display:flex;flex-wrap:wrap;gap:6px}
 #horarios-rapidos small{flex:1 0 100%;color:var(--text-dim);font-size:.72rem}
@@ -1248,6 +1255,14 @@ html.montos-ocultos .btn-ojo .ojo-tachado{display:block}
     </div>
 </div>
 
+<div id="modal-novedades" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); align-items: center; justify-content: center; z-index: 8500; backdrop-filter: blur(5px); padding: 20px; box-sizing: border-box;">
+    <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="novedades-titulo" style="max-width: 400px; text-align: left; max-height: 85vh; display: flex; flex-direction: column;">
+        <h3 id="novedades-titulo" style="color: var(--accent); margin: 0 0 4px; text-align: center;">🆕 Novedades</h3>
+        <div id="lista-novedades" style="overflow-y: auto; min-height: 0;"></div>
+        <button type="button" class="auth-btn" style="margin: 15px 0 0; flex-shrink: 0;" onclick="cerrarNovedades()">ENTENDIDO</button>
+    </div>
+</div>
+
 <div id="modal-ayuda" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); align-items: center; justify-content: center; z-index: 9500; backdrop-filter: blur(5px); padding: 20px; box-sizing: border-box;">
     <div class="modal-content" style="max-width: 400px; text-align: left; max-height: 85vh; overflow-y: auto;">
         <h3 style="color: var(--accent); margin-top:0; border-bottom: 1px solid var(--border); padding-bottom: 10px; text-align: center;">📖 Guía de Uso Profesional</h3>
@@ -1494,6 +1509,7 @@ html.montos-ocultos .btn-ojo .ojo-tachado{display:block}
                     <b>👁 Ocultar montos:</b> el ojito que está al lado del sueldo tapa los montos en las pantallas principales. Tocalo de nuevo para verlo.<br><br>
                     <b>🔠 Letra más grande:</b> se activa en la pestaña <b>Más</b>.<br><br>
                     <b>👤 Tu nombre:</b> el que sale en los reportes se cambia en <b>Más → Mi perfil y licencia</b>.<br><br>
+                    <b>🆕 Novedades:</b> los últimos cambios de la app quedan en la pestaña <b>Más</b>.<br><br>
                     <b>🛠️ Soporte:</b> en la pestaña <b>Más</b>, por WhatsApp.
                 </div>
             </div>
@@ -1972,6 +1988,7 @@ html.montos-ocultos .btn-ojo .ojo-tachado{display:block}
         <div class="menu-list">
 <button type="button" class="menu-row" onclick="abrirModalPerfil()" ><span class="menu-row-in"><span class="mr-ico"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.8"/><path d="M4.5 20a7.5 7.5 0 0115 0"/></svg></span><span class="mr-txt"><b>Mi perfil y licencia</b><small>Tu nombre, la licencia y la contraseña</small></span><span class="mr-chev"><svg class="ico sm" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></span></button>
 <button type="button" class="menu-row" onclick="alternarLetra()" ><span class="menu-row-in"><span class="mr-ico"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18L8 6l5 12M4.7 14h6.6M15 18l3-7 3 7M16 15.7h4"/></svg></span><span class="mr-txt"><b>Letra más grande</b><small id="estado-letra"></small></span><span class="mr-chev"><svg class="ico sm" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></span></button>
+<button type="button" class="menu-row" onclick="abrirNovedades()" ><span class="menu-row-in"><span class="mr-ico"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l2.3 5 5.2.6-3.9 3.6 1.1 5.3L12 15.8l-4.7 2.7 1.1-5.3-3.9-3.6 5.2-.6z"/></svg></span><span class="mr-txt"><b>Novedades</b><small>Los últimos cambios de la app</small></span><span class="mr-chev"><svg class="ico sm" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></span></button>
 <button type="button" class="menu-row" onclick="abrirModalAyuda()" ><span class="menu-row-in"><span class="mr-ico"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.5a2.5 2.5 0 114 2c-.9.6-1.6 1.1-1.6 2.2M12 17h.01"/></svg></span><span class="mr-txt"><b>Guía de uso</b><small>Cómo se calcula cada concepto</small></span><span class="mr-chev"><svg class="ico sm" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></span></button>
             <button type="button" id="btn-admin-access" class="menu-row" onclick="abrirAdmin()"><span class="menu-row-in"><span class="mr-ico"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7L12 3z"/></svg></span><span class="mr-txt"><b>Panel de administración</b><small>Usuarios, licencias, paritarias y feriados</small></span><span class="mr-chev"><svg class="ico sm" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></span></button>
 <a class="menu-row" href="https://wa.me/?text=Te%20recomiendo%20Control%20Vig%C3%ADa%2C%20una%20app%20para%20vigiladores%3A%20carg%C3%A1s%20tus%20guardias%20y%20te%20calcula%20el%20sueldo%20con%20nocturnas%2C%20extras%20y%20feriados.%20Entr%C3%A1%20ac%C3%A1%3A%20https%3A%2F%2Fcontrol-vigia.pages.dev%2F" target="_blank" rel="noopener" ><span class="menu-row-in"><span class="mr-ico"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.7l7.4-4.3M8.3 13.3l7.4 4.3"/></svg></span><span class="mr-txt"><b>Recomendar la app</b><small>Mandásela a un compañero por WhatsApp</small></span><span class="mr-chev"><svg class="ico sm" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></span></a>
@@ -3231,6 +3248,7 @@ html.montos-ocultos .btn-ojo .ojo-tachado{display:block}
 
             actualizarConexion(); 
             await cargarDatosNube(); 
+            if (window.currentUser) programarNovedades();
         } else {
             window.currentUser = null;
             // 🔴 FIX: Limpiar datos de usuario anterior para evitar que se vean por un instante
@@ -3257,7 +3275,7 @@ html.montos-ocultos .btn-ojo .ojo-tachado{display:block}
             const aviso = document.getElementById('aviso-global');
             if(aviso) aviso.style.display = 'none';
             // Cerrar modales abiertos
-            ['modal-pago-licencia','modal-perfil','modal-config','custom-modal'].forEach(id => {
+            ['modal-pago-licencia','modal-perfil','modal-config','modal-novedades','custom-modal'].forEach(id => {
                 const el = document.getElementById(id);
                 if(el) el.style.display = 'none';
             });
@@ -4276,6 +4294,62 @@ async function cargarDatosNube() {
     }
     window.cerrarModalAyuda = function() {
         document.getElementById('modal-ayuda').style.display = 'none';
+    }
+
+    // 🆕 NOVEDADES: al publicar algo nuevo, agregar una entrada ARRIBA de la lista.
+    // "desde" es la fecha y hora de publicación: quien creó su cuenta después no la ve al entrar.
+    const NOVEDADES = [
+        { desde: '2026-12-27T15:31:00Z', titulo: 'Diciembre de 2026', items: [
+            ['⏱️', 'Horarios recomendados', 'En Guardias, tocá uno de tus horarios de siempre y se cargan la entrada y la salida.'],
+            ['👁️', 'Ocultá tu sueldo', 'Tocá el ojito que está al lado del monto.'],
+            ['➖', 'Tus descuentos', 'En Mi sueldo, cargá adelantos, préstamos o embargos y se restan de tu neto.'],
+            ['📄', 'PDF de reclamo', 'En Reportes, compará tu recibo. Si te pagaron de menos, podés generar el reclamo.'],
+            ['📴', 'Guardias sin señal', 'Se guardan en el celular y se suben al abrir la app con señal.'],
+            ['🔠', 'Letra más grande', 'Activala en la pestaña Más.'],
+            ['📅', 'Feriados 2027', 'Ya están cargados. Los puentes se agregan cuando estén confirmados.'],
+            ['✅', 'Cálculos mejorados', 'Aguinaldo, días de vacaciones y comparación con el recibo.']
+        ] }
+    ];
+    const claveNovedades = () => 'novedades_vistas_' + (window.currentUser ? window.currentUser.uid : 'anon');
+    let relojNovedades = null;
+
+    window.abrirNovedades = function(lista = NOVEDADES) {
+        document.getElementById('lista-novedades').innerHTML = lista.map(n =>
+            `<p class="nov-fecha">${n.titulo}</p>` + n.items.map(([icono, titulo, texto]) =>
+                `<div class="nov-item"><span aria-hidden="true">${icono}</span><div><b>${titulo}</b><small>${texto}</small></div></div>`).join('')).join('');
+        document.getElementById('modal-novedades').style.display = 'flex';
+        document.getElementById('lista-novedades').scrollTop = 0;
+    }
+    window.cerrarNovedades = function() {
+        document.getElementById('modal-novedades').style.display = 'none';
+        try { localStorage.setItem(claveNovedades(), NOVEDADES[0].desde); } catch (e) { /* modo privado */ }
+    }
+
+    // Se abre sola una vez por usuario, en Inicio y cuando no hay ninguna otra ventana ni aviso delante.
+    // Si en un minuto no hubo lugar, queda para la próxima vez que abra la app.
+    function programarNovedades() {
+        clearInterval(relojNovedades);
+        const uid = window.currentUser.uid;
+        let vistas = null;
+        try { vistas = localStorage.getItem(claveNovedades()); } catch (e) { return; } // sin memoria se abriría siempre
+        const corte = new Date(vistas || (window.currentUser.metadata || {}).creationTime || 0);
+        const nuevas = NOVEDADES.filter(n => new Date(n.desde) > corte);
+        if (!nuevas.length) return;
+
+        let intentos = 0;
+        relojNovedades = setInterval(() => {
+            if (++intentos > 60 || !window.currentUser || window.currentUser.uid !== uid) return clearInterval(relojNovedades);
+            const visible = (el) => getComputedStyle(el).display !== 'none';
+            const ocupada = !window._configListo
+                || !visible(document.getElementById('app-container'))
+                || !document.getElementById('tab-inicio').classList.contains('active')
+                || document.getElementById('toast').classList.contains('show')
+                || [...document.querySelectorAll('[id^="modal-"], #custom-modal, #banner-instalar-app, #loading-overlay')]
+                    .some(el => getComputedStyle(el).position === 'fixed' && visible(el));
+            if (ocupada) return;
+            clearInterval(relojNovedades);
+            window.abrirNovedades(nuevas);
+        }, 1000);
     }
 
     // 🚀 WIZARD DE BIENVENIDA (primer ingreso) — pregunta paso a paso y guarda solo lo necesario
