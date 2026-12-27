@@ -842,11 +842,6 @@ body.light-mode .bottom-nav { background:rgba(255,255,255,.94); }
 .hero-note{font-size:.72rem;line-height:1.5;color:var(--text-dim);margin:10px 0 2px}
 .hero-note b{color:var(--text-main)}
 .hero-note .hero-more{color:var(--accent);font-weight:700;text-decoration:none}
-.hist-resumen{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--card-bg);border:1px solid var(--border);border-radius:16px;padding:14px 16px;margin-bottom:12px}
-.hist-resumen small{display:block;font-size:.7rem;color:var(--text-dim);margin-top:2px}
-.hist-resumen #hist-mes{font-weight:800;font-size:.95rem;text-transform:uppercase;letter-spacing:.02em}
-.hist-resumen .hr-r{text-align:right}
-.hist-resumen #hist-neto{color:var(--success);font-size:1.15rem}
 .modal-content{box-sizing:border-box !important;overflow-x:hidden !important}
 .modal-content .form-row{flex-wrap:wrap}
 .modal-content select,.modal-content input{min-width:0;max-width:100%;box-sizing:border-box}
@@ -865,23 +860,20 @@ body.light-mode #admin-container .admin-section-header h3,body.light-mode #admin
 html.letra-grande{font-size:114%}
 html.letra-grande :is(#app-container,#bottom-nav,.modal-content){zoom:1 !important}
 html.letra-grande :is(.hero-amount,.salary-card h2){font-size:min(2.2rem,9vw)}
-#hist-neto{white-space:nowrap}
 html.letra-grande .shift-card > div:first-child{min-width:92px !important}
 html.letra-grande .shift-date{white-space:nowrap}
 html.letra-grande .shift-card :is(.feriado-badge,.vacaciones-badge,.licencia-badge,.falta-badge,.suspension-badge){font-size:.5rem;padding:3px 5px;letter-spacing:0}
 html.letra-grande .shift-card div[style*="margin-right: 15px"]{margin-right:8px !important}
 @media (max-width:359px){html.letra-grande{font-size:108%}html.letra-grande #modal-rueda-hora .modal-content{zoom:.88 !important}}
 #modal-rueda-hora .modal-btns button{padding-left:4px;padding-right:4px;min-width:0}
-html.montos-ocultos :is(#home-neto,#home-bruto,#hist-neto,#hist-bruto,#totalNeto,#totalBruto,#sueldo-desglose .dg-row b,#lista-descuentos-propios .dg-row b,#monto-descuento-dia,#monto-descuento-suspension,.monto-privado){font-size:0 !important}
-html.montos-ocultos :is(#home-neto,#home-bruto,#hist-neto,#hist-bruto,#totalNeto,#totalBruto,#sueldo-desglose .dg-row b,#lista-descuentos-propios .dg-row b,#monto-descuento-dia,#monto-descuento-suspension,.monto-privado)::after{content:"$ ••••••";font-size:.9rem;letter-spacing:1px}
+html.montos-ocultos :is(#home-neto,#home-bruto,#totalNeto,#totalBruto,#sueldo-desglose .dg-row b,#lista-descuentos-propios .dg-row b,#monto-descuento-dia,#monto-descuento-suspension,.monto-privado){font-size:0 !important}
+html.montos-ocultos :is(#home-neto,#home-bruto,#totalNeto,#totalBruto,#sueldo-desglose .dg-row b,#lista-descuentos-propios .dg-row b,#monto-descuento-dia,#monto-descuento-suspension,.monto-privado)::after{content:"$ ••••••";font-size:.9rem;letter-spacing:1px}
 html.montos-ocultos :is(#home-neto,#totalNeto)::after{font-size:1.9rem !important}
 .btn-ojo .ojo-tachado,html.montos-ocultos .btn-ojo .ojo-abierto{display:none}
 html.montos-ocultos .btn-ojo .ojo-tachado{display:block}
 .monto-fila{display:flex;align-items:center;gap:6px}
 .btn-ojo{flex:0 0 auto;width:40px;height:40px;padding:0;border:none;border-radius:50%;background:none;color:var(--text-dim);display:flex;align-items:center;justify-content:center;cursor:pointer}
 .btn-ojo:active{background:var(--input-bg)}
-.hist-resumen .monto-fila{justify-content:flex-end;margin-right:-8px}
-.hist-resumen .btn-ojo{width:36px;height:32px}
 
 /* ---- Novedades ---- */
 .nov-fecha{color:var(--text-dim);font-size:.78rem;text-align:center;margin:0 0 10px}
@@ -889,6 +881,9 @@ html.montos-ocultos .btn-ojo .ojo-tachado{display:block}
 .nov-item > span{font-size:1.25rem;line-height:1.3;flex:0 0 28px;text-align:center}
 .nov-item b{display:block;font-size:.92rem;color:var(--text-main)}
 .nov-item small{display:block;font-size:.8rem;line-height:1.4;color:var(--text-dim);margin-top:2px}
+
+/* ---- Ícono del calendario en los campos de fecha: viene negro y no se ve sobre fondo oscuro ---- */
+body:not(.light-mode) input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(1);opacity:.85}
 
 /* ---- Horarios con un toque ---- */
 #horarios-rapidos{grid-column:span 2;display:flex;flex-wrap:wrap;gap:6px}
@@ -1911,7 +1906,6 @@ html.montos-ocultos .btn-ojo .ojo-tachado{display:block}
 
         <div class="menu-list" style="margin-top:12px"><button type="button" class="menu-row" onclick="abrirReporte()"><span class="menu-row-in"><span class="mr-ico"><svg class="ico" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l4 4v13a1 1 0 01-1 1H7a1 1 0 01-1-1V4a1 1 0 011-1z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg></span><span class="mr-txt"><b>Reporte de <span id="mesBtnLabel">...</span></b><small>PDF con el detalle turno por turno del mes</small></span><span class="mr-chev"><svg class="ico sm" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></span></button></div>
         <div class="page-head" style="margin-bottom:14px"><h2>Historial</h2></div>
-        <div class="hist-resumen" id="hist-resumen"><div><span id="hist-mes">Mes</span><small id="hist-label">Sueldo del mes</small></div><div class="hr-r"><div class="monto-fila"><b id="hist-neto">$ 0,00</b><button type="button" class="btn-ojo" onclick="alternarMontos()" title="Ocultar o mostrar los montos" aria-label="Ocultar o mostrar los montos"><svg class="ico ojo-abierto" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="ico ojo-tachado" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><path d="M4 20L20 4"/></svg></button></div><small>Bruto <span id="hist-bruto">$ 0,00</span></small></div></div>
         <button class="btn-toggle-lista" onclick="toggleHistorial()" id="btn-toggle-lista"><span id="toggle-lista-label">OCULTAR HISTORIAL DE TURNOS</span></button>
         <div id="lista"></div>
         </section>
@@ -6300,9 +6294,6 @@ window.actualizarDiasUsuario = async function(uid, nuevaFechaIso) {
             if (elHN) elHN.innerText = fm(totalNeto);
             if (elHB) elHB.innerText = fm(totalBruto);
             if (elHL) elHL.innerText = (st > 0 && st >= horasBaseAjustada) ? 'Neto en mano (estimado)' : 'Sueldo garantizado (mes completo)';
-            { const _l = (st > 0 && st >= horasBaseAjustada) ? 'Neto en mano (estimado)' : 'Sueldo garantizado (mes completo)';
-              const _m = document.getElementById('mesVisual'), hm = document.getElementById('hist-mes'), hn = document.getElementById('hist-neto'), hb = document.getElementById('hist-bruto'), hl = document.getElementById('hist-label');
-              if (hm && _m) hm.innerText = _m.innerText; if (hn) hn.innerText = fm(totalNeto); if (hb) hb.innerText = fm(totalBruto); if (hl) hl.innerText = _l; }
             const elDG = document.getElementById('sueldo-desglose');
             if (elDG) {
                 const fila = (t, v, cls) => `<div class="dg-row ${cls || ''}"><span>${t}</span><b>${v}</b></div>`;
