@@ -1414,7 +1414,7 @@ body.light-mode #admin-container .admin-section-header h3,body.light-mode #admin
                     <b>📄 Reporte del mes:</b> el botón verde de arriba genera el PDF/resumen del mes que estás viendo, para compartir o guardar.<br><br>
                     <b>🛠️ Más Herramientas</b> (dentro del formulario):<br>
                     • <b>🎁 Aguinaldo (SAC):</b> calcula el 50% de tu mejor remuneración del semestre (no incluye viático ni no remunerativo).<br>
-                    • <b>📋 Comparar con Recibo:</b> cargás los valores de tu recibo real y la app los contrasta con lo que calculó para ese mes. Te marca diferencias; guarda un historial de comparaciones.<br>
+                    • <b>📋 Comparar con Recibo:</b> cargás los valores de tu recibo real y la app los contrasta con lo que calculó para ese mes. Te marca diferencias; guarda un historial de comparaciones. Si el recibo paga de menos, aparece el botón <b>PDF de reclamo</b> con el detalle de lo que falta y los turnos del mes, para compartir o descargar.<br>
                     • <b>📄 Reporte Anual:</b> PDF con el resumen mensual y el detalle de todos tus turnos del año, como respaldo.<br><br>
                     <b>👁 Historial:</b> el botón "Ocultar historial de turnos" achica la pantalla cuando no lo necesitás.<br><br>
                     <b>🛠️ Soporte:</b> el botón de WhatsApp al final de la pantalla.
@@ -4310,6 +4310,7 @@ async function cargarDatosNube() {
 
     // 📋 COMPARAR CON RECIBO REAL — carga manual, sin IA ni claves externas
     window.abrirModalComparar = function() {
+        window._reclamoDatos = null;
         document.getElementById('comparar-resultado').innerHTML = '';
         const hoy = new Date();
         document.getElementById('comparar-mes').value = hoy.getMonth();
@@ -4384,6 +4385,12 @@ async function cargarDatosNube() {
         const rViatico = num('comparar-viatico');
         const rNoRem = num('comparar-norem');
         const rBruto = num('comparar-bruto');
+        // Un campo vacío no es "el recibo pagó $0": en el PDF de reclamo no se incluye
+        const cargado = {};
+        ['basico','antig','presentismo','noct','viatico','norem'].forEach(k => {
+            cargado[k] = document.getElementById('comparar-' + k).value.trim() !== '';
+        });
+        window._reclamoDatos = null;
 
         resultDiv.innerHTML = '<p style="text-align:center; color:var(--text-dim); margin-top:10px;">Calculando...</p>';
 
@@ -4395,12 +4402,12 @@ async function cargarDatosNube() {
             const calc = calcularBrutoMes(v, turnos, diasVacPrevios);
 
             const filas = [
-                { nombre: "Básico", app: v.basico, recibo: rBasico },
-                { nombre: "Antigüedad", app: calc.antiguedad, recibo: rAntig },
-                { nombre: "Presentismo", app: calc.presentismo, recibo: rPresentismo },
-                { nombre: "Nocturnidad", app: calc.nocturnidad, recibo: rNoct },
-                { nombre: "Viático", app: calc.viatico, recibo: rViatico },
-                { nombre: "No Remunerativo", app: calc.noRem, recibo: rNoRem },
+                { nombre: "Básico", app: v.basico, recibo: rBasico, cargado: cargado.basico, remunerativo: true },
+                { nombre: "Antigüedad", app: calc.antiguedad, recibo: rAntig, cargado: cargado.antig, remunerativo: true },
+                { nombre: "Presentismo", app: calc.presentismo, recibo: rPresentismo, cargado: cargado.presentismo, remunerativo: true },
+                { nombre: "Nocturnidad", app: calc.nocturnidad, recibo: rNoct, cargado: cargado.noct, remunerativo: true },
+                { nombre: "Viático", app: calc.viatico, recibo: rViatico, cargado: cargado.viatico, remunerativo: false },
+                { nombre: "No Remunerativo", app: calc.noRem, recibo: rNoRem, cargado: cargado.norem, remunerativo: false },
             ];
 
             let html = '<div style="margin-top:10px;">';
@@ -4441,6 +4448,15 @@ async function cargarDatosNube() {
             }
             html += `<p style="font-size:0.65rem; color:var(--text-dim); margin-top:8px;">⚠️ Si tuviste vacaciones, el viático se calcula solo por los días trabajados. Con licencias puede diferir del recibo.</p>`;
 
+            const reclamo = armarReclamo(filas, rBruto, totalApp, v.preventivoCrisis ? 0.75 * pctPrevComp : 0);
+            if (reclamo.total >= 500) {
+                window._reclamoDatos = { ...reclamo, mes, año, v, turnos, calc };
+                html += `<button class="btn-config-main" style="margin-top:10px; background: rgba(239,68,68,0.12); color: var(--danger); border-color: var(--danger);" onclick="abrirReclamo()">📄 PDF de reclamo (faltan $${reclamo.total.toLocaleString('es-AR')})</button>
+                    <p style="font-size:0.65rem; color:var(--text-dim); margin:6px 0 0;">${reclamo.conBruto ? '' : 'Cargá también el Total Bruto para incluir horas extra y feriados. '}Los campos que dejaste vacíos no se detallan en el reclamo.</p>`;
+            } else if (reclamo.hayFaltantes) {
+                html += `<p style="font-size:0.72rem; color:var(--text-dim); margin-top:10px;">ℹ️ Hay conceptos más bajos, pero el recibo los compensa con otros: en total no paga de menos, así que no se arma el reclamo.</p>`;
+            }
+
             resultDiv.innerHTML = html;
 
             // Guardamos la comparación en el historial (no bloquea el resultado si falla)
@@ -4460,6 +4476,150 @@ async function cargarDatosNube() {
         } finally {
             if (btn) btn.disabled = false;
         }
+    }
+
+    // 📄 PDF DE RECLAMO — arma el detalle de lo que falta a partir de la comparación.
+    // Las líneas siempre suman el total: lo que falta suma y lo que el recibo paga de más resta.
+    // factorAPC: parte del remunerativo que el Preventivo de Crisis descuenta del bruto (0 si no aplica).
+    function armarReclamo(filas, brutoRecibo, brutoApp, factorAPC) {
+        const lineas = filas
+            .filter(f => f.cargado && Math.abs(Math.round(f.recibo - f.app)) >= 500)
+            .map(f => ({ nombre: f.nombre, app: Math.round(f.app), recibo: Math.round(f.recibo), falta: Math.round(f.app) - Math.round(f.recibo), remunerativo: f.remunerativo }));
+        const hayFaltantes = lineas.some(l => l.falta > 0);
+        const sumar = (ls) => ls.reduce((a, l) => a + l.falta, 0);
+        const conBruto = brutoRecibo > 0;
+        let total = sumar(lineas);
+        if (conBruto) {
+            total = Math.round(brutoApp) - Math.round(brutoRecibo);
+            if (lineas.length > 0) {
+                const ajusteAPC = -Math.round(sumar(lineas.filter(l => l.remunerativo)) * factorAPC);
+                if (ajusteAPC !== 0) lineas.push({ nombre: 'Descuento APC sobre esas diferencias', falta: ajusteAPC });
+                const resto = total - sumar(lineas);
+                if (resto !== 0) lineas.push({ nombre: 'Otros conceptos del bruto (*)', falta: resto, esResto: true });
+            }
+        }
+        return { lineas, total, conBruto, hayFaltantes, brutoApp: Math.round(brutoApp), brutoRecibo: Math.round(brutoRecibo) };
+    }
+
+    async function generarReclamoPDF(d) {
+        const docPDF = await crearDocPDF();
+        const pesos = (n) => (n < 0 ? '-$' : '$') + Math.abs(Math.round(n)).toLocaleString('es-AR');
+        const mesNombre = window.meses[d.mes];
+        const v = d.v;
+        const nombreCompleto = `${document.getElementById('vigiNombre').value} ${document.getElementById('vigiApellido').value}`.trim();
+        const ALTO_UTIL = 280;
+        const finTabla = () => docPDF.lastAutoTable.finalY;
+        // Si lo que sigue no entra en la hoja, pasa a la siguiente
+        const lugarPara = (y, alto) => { if (y + alto <= ALTO_UTIL) return y; docPDF.addPage(); return 20; };
+        const parrafo = (texto, y, tam, color) => {
+            docPDF.setFontSize(tam);
+            docPDF.setTextColor(color);
+            const renglones = docPDF.splitTextToSize(texto, 182);
+            const alto = renglones.length * tam * 0.42;
+            y = lugarPara(y, alto);
+            docPDF.text(renglones, 14, y);
+            return y + alto;
+        };
+        const subtitulo = (texto, y) => {
+            y = lugarPara(y, 30);
+            docPDF.setFontSize(12);
+            docPDF.setTextColor(0);
+            docPDF.text(texto, 14, y);
+            return y + 3;
+        };
+
+        // ---- Encabezado ----
+        docPDF.setFontSize(16);
+        docPDF.setTextColor(0);
+        docPDF.text('Reclamo por diferencia de haberes', 14, 18);
+        docPDF.setFontSize(12);
+        docPDF.setTextColor(100);
+        docPDF.text(`Período: ${mesNombre} ${d.año}`, 14, 25);
+        docPDF.autoTable({
+            startY: 30,
+            body: [
+                ['Trabajador/a', nombreCompleto],
+                ['Antigüedad', `${v.antiguedadAños} ${v.antiguedadAños === 1 ? 'año' : 'años'}` + (v.antiguedadAutomatica ? ` (ingreso ${v.fechaIngreso.split('-').reverse().join('/')})` : '')],
+                ['Fecha del reclamo', new Date().toLocaleDateString('es-AR')]
+            ],
+            theme: 'grid',
+            styles: { fontSize: 10, cellPadding: 2.5 },
+            columnStyles: { 0: { fontStyle: 'bold', cellWidth: 55, fillColor: [241, 245, 249] } }
+        });
+        let y = parrafo(`Solicito que se revise la liquidación de ${mesNombre} ${d.año} y que se pague la diferencia de ${pesos(d.total)} que se detalla a continuación.`, finTabla() + 9, 11, 0);
+
+        // ---- Lo que falta ----
+        y = subtitulo('Detalle de la diferencia', y + 5);
+        docPDF.autoTable({
+            startY: y,
+            head: [['Concepto', 'Corresponde', 'Según recibo', 'Diferencia']],
+            body: d.lineas.map(l => [
+                l.nombre,
+                l.app === undefined ? '-' : pesos(l.app),
+                l.recibo === undefined ? '-' : pesos(l.recibo),
+                pesos(l.falta)
+            ]),
+            foot: [d.conBruto
+                ? ['TOTAL BRUTO', pesos(d.brutoApp), pesos(d.brutoRecibo), pesos(d.total)]
+                : ['TOTAL', '', '', pesos(d.total)]],
+            showFoot: 'lastPage',
+            theme: 'striped',
+            headStyles: { fillColor: [30, 41, 59] },
+            footStyles: { fillColor: [185, 28, 28], textColor: 255, fontStyle: 'bold' },
+            styles: { fontSize: 10, cellPadding: 2.5 },
+            columnStyles: { 1: { cellWidth: 36 }, 2: { cellWidth: 36 }, 3: { cellWidth: 36 } },
+            didParseCell: (data) => { if (data.column.index > 0) data.cell.styles.halign = 'right'; }
+        });
+        const notas = ['Importes brutos, antes de los descuentos de ley.'];
+        if (d.lineas.some(l => l.falta < 0)) notas.push('Los importes con signo menos se restan del reclamo.');
+        if (d.conBruto && v.preventivoCrisis) notas.push('El total bruto ya tiene restado el descuento APC L24013.');
+        if (d.lineas.some(l => l.esResto)) notas.push('(*) Lo que queda de la diferencia del total bruto fuera de los conceptos detallados arriba.');
+        if (!d.conBruto) notas.push('Solo compara los conceptos detallados: no incluye horas extra ni feriados.');
+        y = parrafo(notas.join(' '), finTabla() + 6, 8, 100);
+
+        // ---- Conceptos variables: van dentro del bruto y no se comparan uno por uno ----
+        const c = d.calc;
+        const variables = [];
+        if (c.horasExtra > 0) variables.push(['Horas extra', `${fmtH(c.hsExtra)} hs`, pesos(c.horasExtra)]);
+        if (c.feriados > 0) variables.push(['Feriados', `${fmtH(c.hsFeriado)} hs`, pesos(c.feriados)]);
+        if (c.plusVacacional > 0) variables.push(['Adicional vacacional', '', pesos(c.plusVacacional)]);
+        if (c.descuentoFaltas > 0) variables.push(['Faltas / suspensión', '', pesos(-c.descuentoFaltas)]);
+        if (d.conBruto && variables.length > 0) {
+            y = subtitulo('También incluido en el bruto que corresponde', y + 6);
+            docPDF.autoTable({
+                startY: y,
+                body: variables,
+                theme: 'grid',
+                styles: { fontSize: 10, cellPadding: 2.5 },
+                columnStyles: { 0: { fontStyle: 'bold', fillColor: [241, 245, 249] }, 1: { cellWidth: 36, halign: 'right' }, 2: { cellWidth: 36, halign: 'right' } }
+            });
+            y = finTabla();
+        }
+
+        // ---- Turnos que respaldan el cálculo ----
+        const turnosMes = [...d.turnos].sort((a, b) => (a.f || '').localeCompare(b.f || '') || (a.e || '').localeCompare(b.e || ''));
+        const sumaHs = (campo) => fmtH(turnosMes.reduce((a, t) => a + (parseFloat(t[campo]) || 0), 0));
+        y = subtitulo('Turnos trabajados en el mes', y + 10);
+        tablaTurnosPDF(docPDF, y, turnosMes.map(t => filaTurnoPDF(t, v.pagaPuentes || 'no')), sumaHs('t'), sumaHs('n'), fmtH(c.hsFeriado));
+        y = parrafo('Cálculo hecho con los turnos y los valores de escala cargados por el trabajador en la app Control Vigía.', finTabla() + 6, 8, 100);
+
+        // ---- Firma ----
+        y = lugarPara(y + 22, 8);
+        docPDF.setDrawColor(120);
+        docPDF.setFontSize(9);
+        docPDF.setTextColor(80);
+        [['Firma', 14], ['Aclaración', 78], ['DNI', 142]].forEach(([texto, x]) => {
+            docPDF.line(x, y, x + 54, y);
+            docPDF.text(texto, x + 27, y + 5, { align: 'center' });
+        });
+
+        return cerrarDocPDF(docPDF, `ControlVigia_Reclamo_${mesNombre}_${d.año}.pdf`, `Reclamo de haberes - ${mesNombre} ${d.año}`);
+    }
+
+    window.abrirReclamo = async function() {
+        const datos = window._reclamoDatos;
+        if (!datos) return;
+        await abrirVisorPDF(`Reclamo ${window.meses[datos.mes]} ${datos.año}`, 'Generando reclamo...', () => generarReclamoPDF(datos));
     }
 
     // 📜 HISTORIAL DE COMPARACIONES
@@ -5882,10 +6042,8 @@ window.actualizarDiasUsuario = async function(uid, nuevaFechaIso) {
         if (!visible) ajustarTodosLosPuestos(); // se está mostrando: recalculamos por si se renderizó estando oculto
     }
 
-    // 📄 REPORTE MENSUAL: al tocar "REPORTE DE [MES]" se abre directo el visor con el PDF detallado
-    // (vista previa + Compartir + Descargar). Usa lo mismo que ya está en pantalla
-    // (window.turnos + window.totalStats), así los totales del PDF coinciden siempre con el dashboard.
-    async function generarReportePDF() {
+    // ---- Piezas compartidas por el reporte mensual y el PDF de reclamo ----
+    async function crearDocPDF() {
         await cargarLibreriaPDF();
         if (typeof window.jsPDF !== 'function') {
             throw new Error("jsPDF no cargó bien (window.jsPDF no es una función).");
@@ -5894,6 +6052,72 @@ window.actualizarDiasUsuario = async function(uid, nuevaFechaIso) {
         if (typeof docPDF.autoTable !== 'function') {
             throw new Error("El plugin de tablas cargó pero no se conectó con jsPDF (doc.autoTable no existe).");
         }
+        return docPDF;
+    }
+
+    function filaTurnoPDF(t, pagaPuentes) {
+        const fObj = new Date(t.f + "T00:00:00");
+        const fecha = `${DIAS_ABREV[fObj.getDay()]} ${String(fObj.getDate()).padStart(2, '0')}/${String(fObj.getMonth() + 1).padStart(2, '0')}`;
+        const puesto = t.l || 'Puesto';
+        if (t.lic)   return [fecha, puesto, '-', '-', '-', '-', '-', 'Licencia'];
+        if (t.falta) return [fecha, puesto, '-', '-', '-', '-', '-', 'Falta s/aviso'];
+        if (t.susp)  return [fecha, puesto, '-', '-', '-', '-', '-', 'Suspensión'];
+        const f = calcularHorasFeriadoTurnoPDF(t, pagaPuentes);
+        const obs = t.vac ? 'Vacaciones' : (f > 0 ? 'Feriado' : '');
+        return [fecha, puesto, t.e || '-', t.s || '-', fmtH(parseFloat(t.t) || 0), fmtH(parseFloat(t.n) || 0), f > 0 ? fmtH(f) : '-', obs];
+    }
+
+    function tablaTurnosPDF(docPDF, startY, filas, totHs, totNoct, totFeriado) {
+        docPDF.autoTable({
+            startY: startY,
+            head: [['Fecha', 'Puesto', 'Desde', 'Hasta', 'Hs', 'Noct.', 'Feriado', 'Obs.']],
+            body: filas.length ? filas : [[{ content: 'No hay turnos cargados en este mes', colSpan: 8, styles: { halign: 'center' } }]],
+            foot: [['TOTAL', '', '', '', totHs, totNoct, totFeriado, '']],
+            showFoot: 'lastPage',
+            theme: 'striped',
+            headStyles: { fillColor: [56, 189, 248] },
+            footStyles: { fillColor: [30, 41, 59], textColor: 255, fontStyle: 'bold' },
+            styles: { fontSize: 8, cellPadding: 2 },
+            columnStyles: {
+                0: { cellWidth: 22 },
+                2: { cellWidth: 16, halign: 'center' }, 3: { cellWidth: 16, halign: 'center' },
+                4: { cellWidth: 12, halign: 'center' }, 5: { cellWidth: 14, halign: 'center' }, 6: { cellWidth: 16, halign: 'center' },
+                7: { cellWidth: 27 }
+            },
+            // Encabezado y total centrados sobre las columnas numéricas, para que queden alineados con los datos
+            didParseCell: function (data) {
+                if (data.section !== 'body' && data.column.index >= 2 && data.column.index <= 6) {
+                    data.cell.styles.halign = 'center';
+                }
+            }
+        });
+    }
+
+    function cerrarDocPDF(docPDF, filename, titulo) {
+        // ---- Pie de página con número de hoja ----
+        const totalPags = (docPDF.internal.getNumberOfPages ? docPDF.internal.getNumberOfPages() : 1);
+        for (let i = 1; i <= totalPags; i++) {
+            docPDF.setPage(i);
+            docPDF.setFontSize(8);
+            docPDF.setTextColor(140);
+            docPDF.text(`Generado por Control Vigía - Hoja ${i} de ${totalPags}`, 105, 290, { align: 'center' });
+        }
+
+        const bytes = docPDF.output('arraybuffer');
+        return {
+            doc: docPDF,
+            filename: filename,
+            titulo: titulo,
+            bytes: bytes,
+            blob: new Blob([bytes], { type: 'application/pdf' })
+        };
+    }
+
+    // 📄 REPORTE MENSUAL: al tocar "REPORTE DE [MES]" se abre directo el visor con el PDF detallado
+    // (vista previa + Compartir + Descargar). Usa lo mismo que ya está en pantalla
+    // (window.turnos + window.totalStats), así los totales del PDF coinciden siempre con el dashboard.
+    async function generarReportePDF() {
+        const docPDF = await crearDocPDF();
 
         const fMes = window.fechaFiltro;
         const mesIdx = fMes.getMonth();
@@ -5911,20 +6135,8 @@ window.actualizarDiasUsuario = async function(uid, nuevaFechaIso) {
         }).sort((a, b) => (a.f || '').localeCompare(b.f || '') || (a.e || '').localeCompare(b.e || ''));
 
         const diasTrabajados = new Set(); // mismo criterio que el dashboard: vacaciones/licencia/falta/suspensión no cuentan
-        const filas = turnosMes.map(t => {
-            const fObj = new Date(t.f + "T00:00:00");
-            const fecha = `${DIAS_ABREV[fObj.getDay()]} ${String(fObj.getDate()).padStart(2, '0')}/${String(fObj.getMonth() + 1).padStart(2, '0')}`;
-            const puesto = t.l || 'Puesto';
-            if (t.lic)   return [fecha, puesto, '-', '-', '-', '-', '-', 'Licencia'];
-            if (t.falta) return [fecha, puesto, '-', '-', '-', '-', '-', 'Falta s/aviso'];
-            if (t.susp)  return [fecha, puesto, '-', '-', '-', '-', '-', 'Suspensión'];
-            const h = parseFloat(t.t) || 0;
-            const n = parseFloat(t.n) || 0;
-            const f = calcularHorasFeriadoTurnoPDF(t, pagaPuentes);
-            if (!t.vac) diasTrabajados.add(t.f);
-            const obs = t.vac ? 'Vacaciones' : (f > 0 ? 'Feriado' : '');
-            return [fecha, puesto, t.e || '-', t.s || '-', fmtH(h), fmtH(n), f > 0 ? fmtH(f) : '-', obs];
-        });
+        turnosMes.forEach(t => { if (!t.lic && !t.falta && !t.susp && !t.vac) diasTrabajados.add(t.f); });
+        const filas = turnosMes.map(t => filaTurnoPDF(t, pagaPuentes));
 
         // ---- Encabezado ----
         docPDF.setFontSize(16);
@@ -5959,47 +6171,9 @@ window.actualizarDiasUsuario = async function(uid, nuevaFechaIso) {
         docPDF.setTextColor(0);
         docPDF.text('Detalle de turnos', 14, yDetalle);
 
-        docPDF.autoTable({
-            startY: yDetalle + 3,
-            head: [['Fecha', 'Puesto', 'Desde', 'Hasta', 'Hs', 'Noct.', 'Feriado', 'Obs.']],
-            body: filas.length ? filas : [[{ content: 'No hay turnos cargados en este mes', colSpan: 8, styles: { halign: 'center' } }]],
-            foot: [['TOTAL', '', '', '', String(stats.t), String(stats.n), String(stats.f), '']],
-            showFoot: 'lastPage',
-            theme: 'striped',
-            headStyles: { fillColor: [56, 189, 248] },
-            footStyles: { fillColor: [30, 41, 59], textColor: 255, fontStyle: 'bold' },
-            styles: { fontSize: 8, cellPadding: 2 },
-            columnStyles: {
-                0: { cellWidth: 22 },
-                2: { cellWidth: 16, halign: 'center' }, 3: { cellWidth: 16, halign: 'center' },
-                4: { cellWidth: 12, halign: 'center' }, 5: { cellWidth: 14, halign: 'center' }, 6: { cellWidth: 16, halign: 'center' },
-                7: { cellWidth: 27 }
-            },
-            // Encabezado y total centrados sobre las columnas numéricas, para que queden alineados con los datos
-            didParseCell: function (data) {
-                if (data.section !== 'body' && data.column.index >= 2 && data.column.index <= 6) {
-                    data.cell.styles.halign = 'center';
-                }
-            }
-        });
+        tablaTurnosPDF(docPDF, yDetalle + 3, filas, String(stats.t), String(stats.n), String(stats.f));
 
-        // ---- Pie de página con número de hoja ----
-        const totalPags = (docPDF.internal.getNumberOfPages ? docPDF.internal.getNumberOfPages() : 1);
-        for (let i = 1; i <= totalPags; i++) {
-            docPDF.setPage(i);
-            docPDF.setFontSize(8);
-            docPDF.setTextColor(140);
-            docPDF.text(`Generado por Control Vigía - Hoja ${i} de ${totalPags}`, 105, 290, { align: 'center' });
-        }
-
-        const bytes = docPDF.output('arraybuffer');
-        return {
-            doc: docPDF,
-            filename: `ControlVigia_Reporte_${mesNombre}_${anio}.pdf`,
-            titulo: `${mesNombre} ${anio}`,
-            bytes: bytes,
-            blob: new Blob([bytes], { type: 'application/pdf' })
-        };
+        return cerrarDocPDF(docPDF, `ControlVigia_Reporte_${mesNombre}_${anio}.pdf`, `Reporte de horas - ${mesNombre} ${anio}`);
     }
 
     // ---- Visor de PDF: vista previa + Compartir + Descargar ----
@@ -6095,6 +6269,11 @@ window.actualizarDiasUsuario = async function(uid, nuevaFechaIso) {
     }
 
     window.abrirReporte = async function() {
+        await abrirVisorPDF(`${window.meses[window.fechaFiltro.getMonth()]} ${window.fechaFiltro.getFullYear()}`, 'Generando reporte...', generarReportePDF);
+    }
+
+    // Abre el visor con el PDF que devuelva generar() (mensual o reclamo)
+    async function abrirVisorPDF(titulo, mensaje, generar) {
         const nom = document.getElementById('vigiNombre').value, ape = document.getElementById('vigiApellido').value;
         if (!nom || !ape) return window.showToast("⚠️ Configurá tu Nombre y Apellido primero", "danger");
 
@@ -6106,19 +6285,19 @@ window.actualizarDiasUsuario = async function(uid, nuevaFechaIso) {
         window._reportePDF = null;
         iniciarPinchVisor();
         window.reiniciarZoomVisor();
-        document.getElementById('pdf-visor-titulo').innerText = `📄 ${window.meses[window.fechaFiltro.getMonth()]} ${window.fechaFiltro.getFullYear()}`;
+        document.getElementById('pdf-visor-titulo').innerText = `📄 ${titulo}`;
         document.getElementById('pdf-visor-scroll').scrollTop = 0;
         document.getElementById('pdf-visor-scroll').scrollLeft = 0;
         document.getElementById('btn-pdf-compartir').style.display = '';
         _estadoBotonesVisor(false);
-        _mensajeVisor('⏳ Generando reporte...');
+        _mensajeVisor('⏳ ' + mensaje);
         visor.style.display = 'flex';
 
         let r;
         try {
-            r = await generarReportePDF();
+            r = await generar();
         } catch (e) {
-            console.error("Error generando reporte PDF:", e);
+            console.error("Error generando PDF:", e);
             if (window._visorToken !== token) return;
             _mensajeVisor(`No se pudo generar el PDF. Revisá tu conexión e intentá de nuevo.<br><span style="opacity:0.7;">Detalle: ${(e && e.message) ? escapeHTML(e.message) : 'error desconocido'}</span>`);
             return;
@@ -6179,7 +6358,7 @@ window.actualizarDiasUsuario = async function(uid, nuevaFechaIso) {
         const r = window._reportePDF;
         if (!r || !r.file) return;
         try {
-            await navigator.share({ files: [r.file], title: `Reporte de horas - ${r.titulo}` });
+            await navigator.share({ files: [r.file], title: r.titulo });
         } catch (e) {
             if (e && e.name === 'AbortError') return; // el usuario cerró el menú de compartir: no es un error
             console.error("Error al compartir:", e);
