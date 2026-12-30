@@ -648,7 +648,7 @@ input:focus, select:focus { outline:none; border-color:var(--accent); box-shadow
 .shift-date { font-size:.95rem; font-weight:700; }
 .shift-location { font-size:.8rem; overflow-wrap:anywhere; }
 .shift-datos { flex:1 1 0; min-width:92px; }
-.shift-datos .feriado-badge, .shift-datos .vacaciones-badge { margin-top:6px; }
+.shift-datos :is(.feriado-badge, .vacaciones-badge, .licencia-badge) { margin-top:6px; }
 .shift-horario { display:block; margin-top:2px; font-size:.78rem; font-weight:700; color:var(--text-main); white-space:nowrap; }
 .total-h { font-size:1.05rem; font-weight:800; font-variant-numeric:tabular-nums; }
 .noct-h { font-weight:600; }
@@ -1244,8 +1244,8 @@ body:not(.light-mode) input[type="date"]::-webkit-calendar-picker-indicator{filt
                 <div class="admin-section-content">
                     En el formulario de Guardias, tocá <b>Normal / Sin ausencia</b> y elegí qué pasó ese día. No hace falta poner horario.<br><br>
                     <b>📆 Varios días juntos:</b> en vacaciones y licencias, poné en <b>Fecha</b> el primer día y en <b>¿Hasta qué día?</b> el último. Se cargan todos de una vez. Las faltas y suspensiones se cargan día por día.<br><br>
-                    <b>🌴 Vacaciones:</b> suma el plus vacacional del día, hasta 21 días por año. El viático de ese mes se paga solo por los días trabajados y la meta de horas baja 8 hs por día (con 200 hs base).<br><br>
-                    <b>🏥 Licencia / Carpeta:</b> no descuenta básico ni presentismo. La meta de horas baja 8 hs por día (con 200 hs base), igual que en vacaciones. Cargá todos los días de la carpeta, <b>también los francos</b>. Es una estimación: el convenio no dice cuántas horas se cuentan por día.<br><br>
+                    <b>🌴 Vacaciones:</b> suma el plus vacacional del día, hasta 21 días por año. El viático de ese mes se paga solo por los días trabajados y cada día suma 8 hs a las del mes (con 200 hs base).<br><br>
+                    <b>🏥 Licencia / Carpeta:</b> no descuenta básico ni presentismo. Cada día suma 8 hs a las del mes (con 200 hs base), igual que en vacaciones. Ej: 10 días de carpeta suman 80 hs; con 132 hs trabajadas llegás a 212, y 12 son extra. Cargá todos los días de la carpeta, <b>también los francos</b>. Es una estimación: el convenio no dice cuántas horas se cuentan por día.<br><br>
                     <b>⚠️ Falta sin aviso:</b> perdés todo el presentismo del mes y se descuenta ese día del básico, la antigüedad, el viático y el adicional no remunerativo.<br><br>
                     <b>🚫 Suspensión disciplinaria:</b> se descuenta igual que la falta sin aviso.
                 </div>
@@ -1323,7 +1323,7 @@ body:not(.light-mode) input[type="date"]::-webkit-calendar-picker-indicator{filt
                     • <b>Viático:</b> valor diario del acta × 25. Por día: julio $20.220, agosto $20.580, septiembre $20.960, octubre $21.360, noviembre y diciembre $21.800.<br><br>
                     <b>Cuándo baja el viático:</b> por faltas sin aviso y suspensiones, que descuentan esos días. En un mes con vacaciones se paga solo por los días trabajados: 8 días en septiembre son 8 × $20.960 = $167.680. Trabajar menos turnos porque no te asignaron servicios no lo baja.<br><br>
                     <b>Garantizado o en mano:</b> hasta completar la meta ves el sueldo <b>garantizado</b>, el que te corresponde con el mes completo. Cuando la completás pasa a <b>neto en mano (estimado)</b>.<br><br>
-                    <b>En Inicio</b> tenés los días de servicio, las horas totales, nocturnas y de feriado, y una barra con el progreso del mes.<br><br>
+                    <b>En Inicio</b> tenés los días de servicio, las horas trabajadas, nocturnas y de feriado, y una barra con el progreso del mes.<br><br>
                     <b>Si todavía no salió la escala del mes,</b> la app sigue con los montos del último mes cargado y te lo avisa en Mi sueldo. Cuando se cargan los nuevos, se actualiza sola.<br><br>
                     <b>Desde enero de 2027,</b> los $120.000 no remunerativos de diciembre pasan al básico, como fija el acuerdo. Por eso ahora también tienen descuentos.
                 </div>
@@ -1670,7 +1670,7 @@ body:not(.light-mode) input[type="date"]::-webkit-calendar-picker-indicator{filt
 
         <div class="stats-panel">
             <div class="stat-card" style="--c:var(--success)"><span>Días de servicio</span><b id="totD">0</b></div>
-            <div class="stat-card" style="--c:var(--accent)"><span>Horas totales</span><b id="totH">0.0</b></div>
+            <div class="stat-card" style="--c:var(--accent)"><span>Horas trabajadas</span><b id="totH">0.0</b></div>
             <div class="stat-card" style="--c:#8EA0B8"><span>Nocturnas</span><b id="totN">0</b></div>
             <div class="stat-card" style="--c:var(--warning)"><span>Feriados</span><b id="totF">0.0</b></div>
         </div>
@@ -4230,9 +4230,9 @@ async function cargarDatosNube() {
     // Para sumar algo a una entrada ya publicada y que se vuelva a mostrar entera, actualizar su "desde".
     // "desde" es la fecha y hora de publicación: quien creó su cuenta después no la ve al entrar.
     const NOVEDADES = [
-        { desde: '2026-12-30T02:45:00Z', titulo: 'Diciembre de 2026', items: [
+        { desde: '2026-12-30T03:15:00Z', titulo: 'Diciembre de 2026', items: [
             ['🌴', 'Vacaciones de una sola vez', 'En Guardias, elegí vacaciones o licencia, poné hasta qué día y se cargan todos juntos.'],
-            ['🏥', 'Carpeta médica', 'Cada día baja 8 horas la meta del mes. Cargá todos los días, también los francos.'],
+            ['🏥', 'Carpeta médica', 'Cada día te suma 8 horas en el mes. Cargá todos los días, también los francos.'],
             ['🕒', 'Horario completo', 'En el historial de Guardias ahora se lee entero el horario de cada turno.'],
             ['📖', 'Guía de uso renovada', 'En la pestaña Más, con todas las opciones nuevas explicadas por tema.'],
             ['📲', 'Recomendá la app', 'En la pestaña Más, mandásela a un compañero por WhatsApp. Puede instalarla o usarla desde la web.'],
@@ -6145,18 +6145,15 @@ window.actualizarDiasUsuario = async function(uid, nuevaFechaIso) {
             const horarioTexto = (t.e && t.s) ? `${t.e} a ${t.s}` : "";
             const esAlgunFeriadoCalculado = (horasFeriadoTurno > 0);
 
-            if (t.lic) {
-                card.className = 'shift-card licencia';
-                card.innerHTML = `<div><span class="shift-date">${fObj.getDate()}/${fObj.getMonth()+1} <b style="color:var(--text-dim); font-weight:600; font-size:0.7rem;">${diaAbrev(fObj)}</b></span><span class="shift-location">${escapeHTML(t.l || "Puesto")}</span></div><div style="flex:1; text-align:center;"><span class="licencia-badge">🏥 LICENCIA</span></div><div style="display:flex; align-items:center;"><div style="display:flex; gap: 8px;"><button class="btn-del" style="background: rgba(56, 189, 248, 0.1); color: var(--accent);" onclick="editarTurno('${t.id}')">✎</button><button class="btn-del" onclick="abrirModalBorrar('${t.id}', '${t.f}', '${locEscaped}')">✕</button></div></div>`;
-            } else if (t.falta) {
+            if (t.falta) {
                 card.className = 'shift-card falta';
                 card.innerHTML = `<div><span class="shift-date">${fObj.getDate()}/${fObj.getMonth()+1} <b style="color:var(--text-dim); font-weight:600; font-size:0.7rem;">${diaAbrev(fObj)}</b></span><span class="shift-location">${escapeHTML(t.l || "Puesto")}</span></div><div style="flex:1; text-align:center;"><span class="falta-badge">⚠️ FALTA S/AVISO</span></div><div style="display:flex; align-items:center;"><div style="display:flex; gap: 8px;"><button class="btn-del" style="background: rgba(56, 189, 248, 0.1); color: var(--accent);" onclick="editarTurno('${t.id}')">✎</button><button class="btn-del" onclick="abrirModalBorrar('${t.id}', '${t.f}', '${locEscaped}')">✕</button></div></div>`;
             } else if (t.susp) {
                 card.className = 'shift-card suspension';
                 card.innerHTML = `<div><span class="shift-date">${fObj.getDate()}/${fObj.getMonth()+1} <b style="color:var(--text-dim); font-weight:600; font-size:0.7rem;">${diaAbrev(fObj)}</b></span><span class="shift-location">${escapeHTML(t.l || "Puesto")}</span></div><div style="flex:1; text-align:center;"><span class="suspension-badge">🚫 SUSPENSIÓN</span></div><div style="display:flex; align-items:center;"><div style="display:flex; gap: 8px;"><button class="btn-del" style="background: rgba(56, 189, 248, 0.1); color: var(--accent);" onclick="editarTurno('${t.id}')">✎</button><button class="btn-del" onclick="abrirModalBorrar('${t.id}', '${t.f}', '${locEscaped}')">✕</button></div></div>`;
             } else {
-                card.className = t.vac ? 'shift-card vacaciones' : (esAlgunFeriadoCalculado ? 'shift-card feriado' : 'shift-card');
-                card.innerHTML = `<div class="shift-datos"><span class="shift-date">${fObj.getDate()}/${fObj.getMonth()+1} <b style="color:var(--text-dim); font-weight:600; font-size:0.7rem;">${diaAbrev(fObj)}</b></span><span class="shift-location">${escapeHTML(t.l || "Puesto")}</span>${horarioTexto ? `<span class="shift-horario">${horarioTexto}</span>` : ''}${esAlgunFeriadoCalculado ? '<span class="feriado-badge">🚩 FERIADO</span>' : ''}${t.vac ? '<span class="vacaciones-badge">🌴 VACACIONES</span>' : ''}</div><div style="display:flex; align-items:center;"><div style="text-align:right; margin-right: 15px;"><span class="total-h">${fmtH(t.t)}hs</span><span class="noct-h">🌙 ${fmtH(t.n)}h</span>${horasFeriadoTurno > 0 ? `<span class="noct-h" style="color:var(--warning); display:block;">🚩 ${fmtH(horasFeriadoTurno)}h</span>` : ''}</div><div style="display:flex; gap: 8px;"><button class="btn-del" style="background: rgba(56, 189, 248, 0.1); color: var(--accent);" onclick="editarTurno('${t.id}')">✎</button><button class="btn-del" onclick="abrirModalBorrar('${t.id}', '${t.f}', '${locEscaped}')">✕</button></div></div>`;
+                card.className = t.lic ? 'shift-card licencia' : t.vac ? 'shift-card vacaciones' : (esAlgunFeriadoCalculado ? 'shift-card feriado' : 'shift-card');
+                card.innerHTML = `<div class="shift-datos"><span class="shift-date">${fObj.getDate()}/${fObj.getMonth()+1} <b style="color:var(--text-dim); font-weight:600; font-size:0.7rem;">${diaAbrev(fObj)}</b></span><span class="shift-location">${escapeHTML(t.l || "Puesto")}</span>${horarioTexto ? `<span class="shift-horario">${horarioTexto}</span>` : ''}${esAlgunFeriadoCalculado ? '<span class="feriado-badge">🚩 FERIADO</span>' : ''}${t.vac ? '<span class="vacaciones-badge">🌴 VACACIONES</span>' : ''}${t.lic ? '<span class="licencia-badge">🏥 LICENCIA</span>' : ''}</div><div style="display:flex; align-items:center;"><div style="text-align:right; margin-right: 15px;">${t.vac || t.lic ? `<span class="total-h">+${fmtH(valMes.horasBase / 25)}hs</span>` : `<span class="total-h">${fmtH(t.t)}hs</span><span class="noct-h">🌙 ${fmtH(t.n)}h</span>`}${horasFeriadoTurno > 0 ? `<span class="noct-h" style="color:var(--warning); display:block;">🚩 ${fmtH(horasFeriadoTurno)}h</span>` : ''}</div><div style="display:flex; gap: 8px;"><button class="btn-del" style="background: rgba(56, 189, 248, 0.1); color: var(--accent);" onclick="editarTurno('${t.id}')">✎</button><button class="btn-del" onclick="abrirModalBorrar('${t.id}', '${t.f}', '${locEscaped}')">✕</button></div></div>`;
             }
             lista.appendChild(card);
         });
@@ -6354,24 +6351,32 @@ window.actualizarDiasUsuario = async function(uid, nuevaFechaIso) {
         const progressText = document.getElementById('progress-text');
         const progressStatus = document.getElementById('progress-status');
         if (progressBar && progressText) {
-            const metaVisual = horasBaseAjustada > 0 ? horasBaseAjustada : valMes.horasBase;
-            const porcentaje = Math.min((st / metaVisual) * 100, 100);
+            // En pantalla la meta queda fija y cada día de vacaciones o carpeta SUMA sus horas (así lo pidió Matias):
+            // es la misma cuenta que bajar la meta, y las extras dan igual.
+            const metaVisual = valMes.horasBase;
+            const hsAusencia = metaVisual - horasBaseAjustada;
+            const hsMes = st + hsAusencia;
+            const porcentaje = Math.min((hsMes / metaVisual) * 100, 100);
+            const motivos = [];
+            if (diasVacaciones) motivos.push(`${cantidadDias(diasVacaciones)} de vacaciones`);
+            if (diasLicencia) motivos.push(`${cantidadDias(diasLicencia)} de carpeta`);
+            const detalle = hsAusencia > 0 ? `${fmtH(st)} hs trabajadas + ${fmtH(hsAusencia)} hs por ${motivos.join(' y ')}${horasBaseAjustada === 0 ? ' (máximo del mes)' : ''}` : '';
             
             progressBar.style.width = porcentaje + "%";
-            progressText.innerText = `${fmtH(st)} / ${metaVisual} hs`;
+            progressText.innerText = `${fmtH(hsMes)} / ${metaVisual} hs`;
             
-            if (st === 0) {
+            if (hsMes === 0) {
                 progressStatus.innerHTML = "Todavía no registraste horas este mes.";
                 progressBar.style.background = "linear-gradient(90deg, var(--accent), #818cf8)";
                 progressBar.style.boxShadow = "none";
                 progressBar.style.animation = "";
-            } else if (st < metaVisual) {
-                progressStatus.innerHTML = diasAusenciaJustificada > 0 ? `Meta ajustada por licencias/vacaciones.` : "";
+            } else if (hsMes < metaVisual) {
+                progressStatus.innerHTML = detalle;
                 progressBar.style.background = "linear-gradient(90deg, var(--accent), #818cf8)";
                 progressBar.style.boxShadow = "none";
                 progressBar.style.animation = "";
             } else {
-                progressStatus.innerHTML = "¡Objetivo cubierto!";
+                progressStatus.innerHTML = "¡Objetivo cubierto!" + (detalle ? `<br>${detalle}` : "");
                 progressBar.style.background = "linear-gradient(90deg, var(--success), #4ade80)";
                 progressBar.style.animation = "glow-pulse 1.8s ease-in-out infinite";
             }
