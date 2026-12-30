@@ -646,7 +646,10 @@ input:focus, select:focus { outline:none; border-color:var(--accent); box-shadow
 .shift-card.suspension { border-color:var(--border); } .shift-card.suspension::before { background:#8EA0B8; }
 .shift-card > div:first-child { max-width:58% !important; }
 .shift-date { font-size:.95rem; font-weight:700; }
-.shift-location { font-size:.8rem; }
+.shift-location { font-size:.8rem; overflow-wrap:anywhere; }
+.shift-datos { flex:1 1 0; min-width:92px; }
+.shift-datos .feriado-badge, .shift-datos .vacaciones-badge { margin-top:6px; }
+.shift-horario { display:block; margin-top:2px; font-size:.78rem; font-weight:700; color:var(--text-main); white-space:nowrap; }
 .total-h { font-size:1.05rem; font-weight:800; font-variant-numeric:tabular-nums; }
 .noct-h { font-weight:600; }
 .feriado-badge, .vacaciones-badge, .licencia-badge, .falta-badge, .suspension-badge { border-radius:999px; padding:3px 9px; font-size:.62rem; letter-spacing:.4px; }
@@ -799,6 +802,15 @@ body:not(.light-mode) input[type="date"]::-webkit-calendar-picker-indicator{filt
 #box-feriado{display:flex;align-items:center;gap:12px;margin-top:0 !important;padding:8px 12px !important}
 #main-form .form-row{margin-bottom:10px;row-gap:10px}
 #main-form #novedad-dropdown-wrap{margin-top:0}
+#box-rango{grid-column:span 2;padding:12px;border-radius:14px;border:1px solid var(--border);background:var(--input-bg)}
+#box-rango input{margin-bottom:0}
+#rango-resumen{margin:10px 0 0;font-size:.85rem;font-weight:600;line-height:1.4;color:var(--text-main)}
+#rango-francos{margin-top:10px}
+#rango-francos small{display:block;font-size:.75rem;line-height:1.4;color:var(--text-dim)}
+#rango-dias{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:6px;margin-top:8px;max-height:220px;overflow-y:auto}
+#rango-dias button{padding:8px 2px;border-radius:10px;border:1px solid var(--accent);background:transparent;color:var(--accent);font:inherit;font-size:.8rem;font-weight:700;line-height:1.2;cursor:pointer}
+#rango-dias button span{display:block;font-size:.65rem;font-weight:600}
+#rango-dias button.franco{border:1px dashed var(--border);color:var(--text-dim);text-decoration:line-through}
 #box-feriado label{margin:0 !important;flex:0 0 auto}
 #box-feriado select{flex:1;min-width:0}
 </style>
@@ -1020,7 +1032,7 @@ body:not(.light-mode) input[type="date"]::-webkit-calendar-picker-indicator{filt
                     <option value="no_afiliado">No estoy afiliado (se descuenta Aporte Solidario 2%)</option>
                 </select>
                 <button type="button" onclick="toggleDetalleAporteSolidario(this)" class="cfg-vermas">Ver más</button>
-                <div id="aporte-solidario-detalle" style="display: none; margin-top: 6px; font-size: 0.75rem; color: var(--text-dim); line-height: 1.4;">Cláusula 15ª, Acta UPSRA Jul-Dic 2026. Si NO estás afiliado, la empresa te retiene el 2% del básico. Si estás afiliado, tu cuota sindical mensual ya cubre este concepto y no se descuenta aparte. Rige de <b>julio a diciembre 2026</b>, según la homologación DI-2026-897 del 17/07/2026. Mientras no elijas una opción, la app no descuenta nada y no te deja agendar guardias.</div>
+                <div id="aporte-solidario-detalle" style="display: none; margin-top: 6px; font-size: 0.75rem; color: var(--text-dim); line-height: 1.4;">Cláusula 15ª, Acta UPSRA Jul-Dic 2026. Si NO estás afiliado, la empresa te retiene el 2% del básico. Si estás afiliado, tu cuota sindical mensual ya cubre este concepto y no se descuenta aparte. El acta lo fija de <b>julio a diciembre 2026</b> (homologación DI-2026-897 del 17/07/2026). Desde enero de 2027 la app lo sigue descontando igual, como estimación, hasta que se confirme si continúa. Mientras no elijas una opción, la app no descuenta nada y no te deja agendar guardias.</div>
                 <div class="cfg-check">
                     <input type="checkbox" id="valPreventivoCrisis" style="width: 18px; height: 18px; margin: 1px 0 0 0; flex-shrink: 0;">
                     <div style="min-width: 0;">
@@ -1236,9 +1248,10 @@ body:not(.light-mode) input[type="date"]::-webkit-calendar-picker-indicator{filt
                     <span class="admin-section-arrow">▾</span>
                 </div>
                 <div class="admin-section-content">
-                    En el formulario de Guardias, tocá <b>Normal / Sin ausencia</b> y elegí qué pasó ese día. No hace falta poner horario. Cargá un registro por cada día.<br><br>
+                    En el formulario de Guardias, tocá <b>Normal / Sin ausencia</b> y elegí qué pasó ese día. No hace falta poner horario.<br><br>
+                    <b>📆 Varios días juntos:</b> en vacaciones y licencias, poné en <b>Fecha</b> el primer día y en <b>¿Hasta qué día?</b> el último. Se cargan todos de una vez. Las faltas y suspensiones se cargan día por día.<br><br>
                     <b>🌴 Vacaciones:</b> suma el plus vacacional del día, hasta 21 días por año. El viático de ese mes se paga solo por los días trabajados y la meta de horas baja 8 hs por día (con 200 hs base).<br><br>
-                    <b>🏥 Licencia / Carpeta:</b> no descuenta básico ni presentismo. La meta de horas baja lo que dura tu turno promedio. Ej: con turnos de 12 hs, un día de licencia baja la meta de 200 a 188 hs.<br><br>
+                    <b>🏥 Licencia / Carpeta:</b> no descuenta básico ni presentismo. La meta de horas baja lo que dura tu turno promedio. Ej: con turnos de 12 hs, un día de licencia baja la meta de 200 a 188 hs. Si cargás varios días juntos, tocá los que tenías <b>franco</b> para sacarlos: si los dejás, la meta baja de más y te cuenta horas extra que no son.<br><br>
                     <b>⚠️ Falta sin aviso:</b> perdés todo el presentismo del mes y se descuenta ese día del básico, la antigüedad, el viático y el adicional no remunerativo.<br><br>
                     <b>🚫 Suspensión disciplinaria:</b> se descuenta igual que la falta sin aviso.
                 </div>
@@ -1333,7 +1346,7 @@ body:not(.light-mode) input[type="date"]::-webkit-calendar-picker-indicator{filt
                     • <b>No estoy afiliado:</b> se descuenta el 2%.<br>
                     • <b>Sí, estoy afiliado:</b> no se descuenta.<br><br>
                     <b>Ojo:</b> lo que manda es tu recibo. Si el aporte figura aunque estés afiliado, elegí "No estoy afiliado" para que el neto coincida.<br><br>
-                    <b>Vigencia:</b> de julio a diciembre de 2026. Fuera de esos meses la app no lo descuenta.
+                    <b>Vigencia:</b> el acta lo fija de julio a diciembre de 2026. Desde enero de 2027 la app lo sigue descontando igual, como estimación, hasta que se confirme si continúa. Si no figura en tu recibo de 2027, avisanos por <b>Soporte técnico</b>.
                 </div>
             </div>
 
@@ -1440,7 +1453,7 @@ body:not(.light-mode) input[type="date"]::-webkit-calendar-picker-indicator{filt
                     <option value="1">1er semestre (Ene-Jun)</option>
                     <option value="2">2do semestre (Jul-Dic)</option>
                 </select>
-                <input type="number" id="aguinaldoAnio" value="2026" style="flex:0.6; min-width:70px;">
+                <input type="number" id="aguinaldoAnio" style="flex:0.6; min-width:70px;">
             </div>
             <button class="btn-config-main" style="margin-bottom:12px; background: rgba(34, 197, 94, 0.08); color: var(--success); border-color: var(--success);" onclick="calcularAguinaldo(this)">Calcular</button>
             <div id="aguinaldo-resultado"></div>
@@ -1528,7 +1541,7 @@ body:not(.light-mode) input[type="date"]::-webkit-calendar-picker-indicator{filt
     </div>
 
     <h1 class="lp-title">Cargá tus guardias y controlá que te paguen bien</h1>
-    <p class="lp-desc">La app para personal de seguridad, con la escala UPSRA 2026 ya cargada.</p>
+    <p class="lp-desc">La app para personal de seguridad, con la escala UPSRA ya cargada.</p>
 
     <!-- ACCESOS -->
     <button type="button" class="lp-btn" onclick="irAlFormulario(true)">Probar <span class="lp-dias-num">30</span> días gratis</button>
@@ -1571,7 +1584,7 @@ body:not(.light-mode) input[type="date"]::-webkit-calendar-picker-indicator{filt
 
     <!-- ESCALA UPSRA -->
     <div class="lp-escala">
-      <h3>Escala UPSRA 2026 incluida</h3>
+      <h3>Escala UPSRA incluida</h3>
       <p>Poné tu antigüedad y la app calcula el resto. Control Vigía es independiente, no es una app oficial de UPSRA.</p>
     </div>
 
@@ -1754,6 +1767,16 @@ body:not(.light-mode) input[type="date"]::-webkit-calendar-picker-indicator{filt
                         <span class="nov-emoji">🚫</span><span>SUSPENSIÓN DISCIPLINARIA</span>
                         <span class="novedad-badge-check">✔</span>
                     </div>
+                </div>
+            </div>
+
+            <div id="box-rango" style="display:none;">
+                <label for="hasta">¿Hasta qué día? (incluido)</label>
+                <input type="date" id="hasta">
+                <p id="rango-resumen" aria-live="polite"></p>
+                <div id="rango-francos" style="display:none;">
+                    <small>Tocá los días que tenías franco para sacarlos. Si los dejás, la app te cuenta horas extra de más.</small>
+                    <div id="rango-dias"></div>
                 </div>
             </div>
 
@@ -2325,7 +2348,10 @@ body:not(.light-mode) input[type="date"]::-webkit-calendar-picker-indicator{filt
                 document.querySelectorAll('#novedad-options .novedad-option').forEach(el => {
                     el.classList.toggle('selected', el.dataset.value === val);
                 });
+                window.actualizarRango();
             };
+            document.getElementById('fecha').addEventListener('change', () => window.actualizarRango());
+            document.getElementById('hasta').addEventListener('change', () => window.actualizarRango());
 
             // Abrir / cerrar
             novedadTrigger.addEventListener('click', (e) => {
@@ -4214,7 +4240,9 @@ async function cargarDatosNube() {
     // Para sumar algo a una entrada ya publicada y que se vuelva a mostrar entera, actualizar su "desde".
     // "desde" es la fecha y hora de publicación: quien creó su cuenta después no la ve al entrar.
     const NOVEDADES = [
-        { desde: '2026-12-27T20:15:00Z', titulo: 'Diciembre de 2026', items: [
+        { desde: '2026-12-30T02:15:00Z', titulo: 'Diciembre de 2026', items: [
+            ['🌴', 'Vacaciones de una sola vez', 'En Guardias, elegí vacaciones o licencia, poné hasta qué día y se cargan todos juntos.'],
+            ['🕒', 'Horario completo', 'En el historial de Guardias ahora se lee entero el horario de cada turno.'],
             ['📖', 'Guía de uso renovada', 'En la pestaña Más, con todas las opciones nuevas explicadas por tema.'],
             ['📲', 'Recomendá la app', 'En la pestaña Más, mandásela a un compañero por WhatsApp. Puede instalarla o usarla desde la web.'],
             ['📍', 'Puestos con un toque', 'En Guardias, tocá uno de tus puestos de siempre y se carga solo.'],
@@ -4406,6 +4434,9 @@ async function cargarDatosNube() {
 
     window.abrirModalAguinaldo = function() {
         document.getElementById('aguinaldo-resultado').innerHTML = '';
+        const hoy = new Date();
+        document.getElementById('aguinaldoSemestre').value = hoy.getMonth() < 6 ? '1' : '2';
+        document.getElementById('aguinaldoAnio').value = hoy.getFullYear();
         document.getElementById('modal-aguinaldo').style.display = 'flex';
     }
     window.cerrarModalAguinaldo = function() {
@@ -5456,6 +5487,113 @@ window.actualizarDiasUsuario = async function(uid, nuevaFechaIso) {
         document.getElementById('main-form').classList.remove('edit-mode');
     }
 
+    // ====== VACACIONES Y LICENCIAS POR RANGO DE FECHAS ======
+    // Se guarda un registro por día, igual que cargándolos de a uno: los cálculos no cambian.
+    // En licencias se pueden sacar los francos, porque cada día baja la meta lo que dura un turno.
+    const MAX_DIAS_RANGO = 366;
+    let francosRango = new Set();
+
+    function fechasDelRango() {
+        const desde = document.getElementById('fecha').value;
+        const hasta = document.getElementById('hasta').value;
+        if (!desde) return [];
+        const fechas = [desde];
+        const d = new Date(desde + 'T12:00:00Z'); // en UTC no hay cambios de hora que salteen un día
+        while (fechas[fechas.length - 1] < hasta && fechas.length <= MAX_DIAS_RANGO) {
+            d.setUTCDate(d.getUTCDate() + 1);
+            fechas.push(d.toISOString().slice(0, 10));
+        }
+        return fechas;
+    }
+    const fechaCorta = (f) => `${Number(f.slice(8))}/${Number(f.slice(5, 7))}`;
+    const cantidadDias = (n) => `${n} día${n === 1 ? '' : 's'}`;
+
+    window.actualizarRango = function() {
+        const caja = document.getElementById('box-rango');
+        const inputHasta = document.getElementById('hasta');
+        const esLic = document.getElementById('esLicencia').checked;
+        const visible = !window.turnoEnEdicion && (esLic || document.getElementById('esVacaciones').checked);
+        caja.style.display = visible ? 'block' : 'none';
+        const btn = document.getElementById('btn-submit-turno');
+        if (!visible) {
+            inputHasta.value = '';
+            francosRango.clear();
+            if (!window.turnoEnEdicion && !btn.disabled) btn.innerText = 'AGENDAR GUARDIA';
+            return;
+        }
+        const desde = document.getElementById('fecha').value;
+        inputHasta.min = desde;
+        if (inputHasta.value < desde) inputHasta.value = desde;
+        const fechas = fechasDelRango();
+        if (!esLic) francosRango.clear();
+        const dias = fechas.filter(f => !francosRango.has(f)).length;
+        const resumen = document.getElementById('rango-resumen');
+        if (!desde) resumen.innerText = 'Elegí arriba la fecha del primer día.';
+        else if (fechas.length > MAX_DIAS_RANGO) resumen.innerText = '⚠️ Revisá las fechas: es más de un año.';
+        else resumen.innerText = fechas.length === 1 ? `Solo el ${fechaCorta(desde)}: 1 día`
+            : `Del ${fechaCorta(desde)} al ${fechaCorta(inputHasta.value)}: ${cantidadDias(dias)}`;
+
+        const conFrancos = esLic && fechas.length > 1 && fechas.length <= MAX_DIAS_RANGO;
+        document.getElementById('rango-francos').style.display = conFrancos ? 'block' : 'none';
+        document.getElementById('rango-dias').innerHTML = !conFrancos ? '' : fechas.map(f => {
+            const franco = francosRango.has(f);
+            return `<button type="button" data-rango-fecha="${f}" class="${franco ? 'franco' : ''}" aria-pressed="${!franco}"><span>${diaAbrev(new Date(f + 'T00:00:00'))}</span>${fechaCorta(f)}</button>`;
+        }).join('');
+        if (!btn.disabled) btn.innerText = dias > 1 ? `AGENDAR ${dias} DÍAS` : 'AGENDAR DÍA';
+    };
+    document.getElementById('rango-dias').addEventListener('click', (ev) => {
+        const b = ev.target.closest('[data-rango-fecha]');
+        if (!b) return;
+        const f = b.dataset.rangoFecha;
+        if (!francosRango.delete(f)) francosRango.add(f);
+        const caja = document.getElementById('rango-dias'), alto = caja.scrollTop;
+        window.actualizarRango();
+        caja.scrollTop = alto;
+    });
+
+    // Revisa todos los días antes de guardar. Los que ya tienen la misma ausencia se saltean;
+    // si hay otra cosa cargada, no se guarda nada y se avisa cuáles son.
+    async function guardarRango(tipo, lugar) {
+        const btn = document.getElementById('btn-submit-turno');
+        const cortar = (msj) => {
+            btn.disabled = false;
+            window.actualizarRango();
+            if (msj) window.showToast(msj, 'danger');
+        };
+        const rango = fechasDelRango();
+        if (rango.length > MAX_DIAS_RANGO) return cortar('⚠️ Revisá las fechas: es más de un año.');
+        const fechas = rango.filter(f => !francosRango.has(f));
+        if (!fechas.length) return cortar('⚠️ Sacaste todos los días. Dejá al menos uno.');
+
+        const porDia = {};
+        for (const m of new Set(fechas.map(f => f.slice(0, 7)))) {
+            const [a, mm] = m.split('-').map(Number);
+            (await obtenerTurnosMesEstatico(a, mm - 1)).forEach(t => { (porDia[t.f] = porDia[t.f] || []).push(t); });
+        }
+        const ocupados = fechas.filter(f => (porDia[f] || []).some(t => !t[tipo]));
+        if (ocupados.length) {
+            const lista = ocupados.slice(0, 4).map(fechaCorta).join(', ') + (ocupados.length > 4 ? ` y ${ocupados.length - 4} más` : '');
+            return cortar(`🚫 Ya tenés algo cargado el ${lista}. Borralo o cambiá las fechas.`);
+        }
+        const nuevas = fechas.filter(f => !porDia[f]);
+        const yaEstaban = fechas.length - nuevas.length;
+        if (!nuevas.length) return cortar('⚠️ Esos días ya estaban cargados.');
+
+        cortar();
+        const nombre = tipo === 'vac' ? 'vacaciones' : 'licencia';
+        document.getElementById('modal-title').innerText = `¿Agendar ${cantidadDias(nuevas.length)} de ${nombre}?`;
+        document.getElementById('modal-text').innerText = (nuevas.length === 1 ? `El ${fechaCorta(nuevas[0])}.` : `Del ${fechaCorta(nuevas[0])} al ${fechaCorta(nuevas[nuevas.length - 1])}.`)
+            + (yaEstaban ? ` ${yaEstaban === 1 ? 'Otro día ya estaba cargado' : `Otros ${yaEstaban} días ya estaban cargados`}.` : '');
+        document.getElementById('confirm-btn').innerText = 'Sí, agendar';
+        document.getElementById('custom-modal').style.display = 'flex';
+        confirmCallback = () => {
+            btn.disabled = true;
+            btn.innerText = '⏳ GUARDANDO...';
+            window.persistirTurno(nuevas.map(f => ({ f, l: lugar, e: '', s: '', ferE: false, ferS: false, mF: 'normal',
+                vac: tipo === 'vac', lic: tipo === 'lic', falta: false, susp: false, t: 0, n: 0 })));
+        };
+    }
+
     // 🔴 CORRECCIÓN: Precisión de coma flotante en horas nocturnas y Bloqueo de Doble Toque
     window.guardar = async function() {
         if (!window.currentUser) return;
@@ -5517,6 +5655,8 @@ window.actualizarDiasUsuario = async function(uid, nuevaFechaIso) {
         }
 
         const esAusencia = vac || lic || falta || susp;
+
+        if ((vac || lic) && !window.turnoEnEdicion && fechasDelRango().length > 1) return guardarRango(vac ? 'vac' : 'lic', l);
 
         // Diferencia en días de calendario entre dos fechas "YYYY-MM-DD" (mediodía evita líos de huso horario/DST)
         function diffEnDias(fechaA, fechaB) {
@@ -5658,9 +5798,12 @@ window.actualizarDiasUsuario = async function(uid, nuevaFechaIso) {
 
     window.persistirTurno = async function(nuevoTurno) {
         const btnSubmit = document.getElementById('btn-submit-turno');
-        const mesTurno = nuevoTurno.f.substring(0, 7);
-        delete window._turnosCache[mesTurno];
-        delete window._turnosEstaticoCache[mesTurno];
+        // Vacaciones y licencias pueden venir de a varios días juntos: se guardan todos o ninguno
+        const nuevos = [].concat(nuevoTurno);
+        nuevos.forEach(({ f }) => {
+            delete window._turnosCache[f.substring(0, 7)];
+            delete window._turnosEstaticoCache[f.substring(0, 7)];
+        });
 
         try {
             if (window.turnoEnEdicion) {
@@ -5668,11 +5811,17 @@ window.actualizarDiasUsuario = async function(uid, nuevaFechaIso) {
                 window.showToast(confirmado ? "✅ Turno modificado" : "📴 Guardado en el celular. Cuando tengas señal, abrí la app para que se suba.");
                 cancelarEdicion();
             } else {
-                const confirmado = await esperarGuardado(addDoc(collection(db, "usuarios", window.currentUser.uid, "turnos"), nuevoTurno));
+                const refTurnos = collection(db, "usuarios", window.currentUser.uid, "turnos");
+                const lote = writeBatch(db);
+                nuevos.forEach(t => lote.set(doc(refTurnos), t));
+                const confirmado = await esperarGuardado(lote.commit());
+                // Los días pueden caer en meses que no están en pantalla: se vuelven a contar las vacaciones
+                window._vacPreviasCache = {};
+                window._vacAnioCache = {};
                 // Recordamos el puesto y lo dejamos cargado para el próximo turno,
                 // en vez de vaciar el campo y obligar a reescribirlo todos los días.
-                window.recordarUltimoPuesto(nuevoTurno.l);
-                document.getElementById('lugar').value = nuevoTurno.l === "Puesto General" ? '' : nuevoTurno.l;
+                window.recordarUltimoPuesto(nuevos[0].l);
+                document.getElementById('lugar').value = nuevos[0].l === "Puesto General" ? '' : nuevos[0].l;
                 if(document.getElementById('estadoFeriado')) document.getElementById('estadoFeriado').value = 'auto';
                 if(document.getElementById('esVacaciones')) document.getElementById('esVacaciones').checked = false;
                 if(document.getElementById('esLicencia')) document.getElementById('esLicencia').checked = false;
@@ -5685,7 +5834,7 @@ window.actualizarDiasUsuario = async function(uid, nuevaFechaIso) {
                 
                 document.getElementById('entrada').value = '';
                 document.getElementById('salida').value = '';
-                window.showToast(confirmado ? "✅ Turno guardado" : "📴 Guardado en el celular. Cuando tengas señal, abrí la app para que se suba.");
+                window.showToast(confirmado ? (nuevos.length > 1 ? `✅ ${nuevos.length} días guardados` : "✅ Turno guardado") : "📴 Guardado en el celular. Cuando tengas señal, abrí la app para que se suba.");
             }
         } catch (error) { 
             window.showToast("⚠️ Error al guardar", "danger"); 
@@ -6032,7 +6181,7 @@ window.actualizarDiasUsuario = async function(uid, nuevaFechaIso) {
 
             const card = document.createElement('div'); 
             const locEscaped = (t.l || 'Puesto').replace(/'/g, "\\'").replace(/"/g, '&quot;');
-            const horarioTexto = (t.e && t.s) ? `(${t.e} a ${t.s})` : "";
+            const horarioTexto = (t.e && t.s) ? `${t.e} a ${t.s}` : "";
             const esAlgunFeriadoCalculado = (horasFeriadoTurno > 0);
 
             if (t.lic) {
@@ -6046,7 +6195,7 @@ window.actualizarDiasUsuario = async function(uid, nuevaFechaIso) {
                 card.innerHTML = `<div><span class="shift-date">${fObj.getDate()}/${fObj.getMonth()+1} <b style="color:var(--text-dim); font-weight:600; font-size:0.7rem;">${diaAbrev(fObj)}</b></span><span class="shift-location">${escapeHTML(t.l || "Puesto")}</span></div><div style="flex:1; text-align:center;"><span class="suspension-badge">🚫 SUSPENSIÓN</span></div><div style="display:flex; align-items:center;"><div style="display:flex; gap: 8px;"><button class="btn-del" style="background: rgba(56, 189, 248, 0.1); color: var(--accent);" onclick="editarTurno('${t.id}')">✎</button><button class="btn-del" onclick="abrirModalBorrar('${t.id}', '${t.f}', '${locEscaped}')">✕</button></div></div>`;
             } else {
                 card.className = t.vac ? 'shift-card vacaciones' : (esAlgunFeriadoCalculado ? 'shift-card feriado' : 'shift-card');
-                card.innerHTML = `<div style="min-width:0; flex-shrink:1; max-width:42%; overflow:hidden;"><span class="shift-date">${fObj.getDate()}/${fObj.getMonth()+1} <b style="color:var(--text-dim); font-weight:600; font-size:0.7rem;">${diaAbrev(fObj)}</b></span><span class="shift-location" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHTML(t.l || "Puesto")} <b style="color:var(--text-dim); font-size:0.65rem;">${horarioTexto}</b></span></div>${esAlgunFeriadoCalculado ? '<div style="flex:1; text-align:center;"><span class="feriado-badge">🚩 FERIADO</span></div>' : ''}${t.vac ? '<div style="flex:1; text-align:center;"><span class="vacaciones-badge">🌴 VACACIONES</span></div>' : ''}<div style="display:flex; align-items:center;"><div style="text-align:right; margin-right: 15px;"><span class="total-h">${fmtH(t.t)}hs</span><span class="noct-h">🌙 ${fmtH(t.n)}h</span>${horasFeriadoTurno > 0 ? `<span class="noct-h" style="color:var(--warning); display:block;">🚩 ${fmtH(horasFeriadoTurno)}h</span>` : ''}</div><div style="display:flex; gap: 8px;"><button class="btn-del" style="background: rgba(56, 189, 248, 0.1); color: var(--accent);" onclick="editarTurno('${t.id}')">✎</button><button class="btn-del" onclick="abrirModalBorrar('${t.id}', '${t.f}', '${locEscaped}')">✕</button></div></div>`;
+                card.innerHTML = `<div class="shift-datos"><span class="shift-date">${fObj.getDate()}/${fObj.getMonth()+1} <b style="color:var(--text-dim); font-weight:600; font-size:0.7rem;">${diaAbrev(fObj)}</b></span><span class="shift-location">${escapeHTML(t.l || "Puesto")}</span>${horarioTexto ? `<span class="shift-horario">${horarioTexto}</span>` : ''}${esAlgunFeriadoCalculado ? '<span class="feriado-badge">🚩 FERIADO</span>' : ''}${t.vac ? '<span class="vacaciones-badge">🌴 VACACIONES</span>' : ''}</div><div style="display:flex; align-items:center;"><div style="text-align:right; margin-right: 15px;"><span class="total-h">${fmtH(t.t)}hs</span><span class="noct-h">🌙 ${fmtH(t.n)}h</span>${horasFeriadoTurno > 0 ? `<span class="noct-h" style="color:var(--warning); display:block;">🚩 ${fmtH(horasFeriadoTurno)}h</span>` : ''}</div><div style="display:flex; gap: 8px;"><button class="btn-del" style="background: rgba(56, 189, 248, 0.1); color: var(--accent);" onclick="editarTurno('${t.id}')">✎</button><button class="btn-del" onclick="abrirModalBorrar('${t.id}', '${t.f}', '${locEscaped}')">✕</button></div></div>`;
             }
             lista.appendChild(card);
         });
@@ -6187,10 +6336,11 @@ window.actualizarDiasUsuario = async function(uid, nuevaFechaIso) {
         // VIGENCIA: la cláusula dice que "recién comenzará a devengarse una vez homologada la presente
         // y tendrá vigencia hasta el 31 de diciembre de 2026". La homologación es la Disposición
         // DI-2026-897-APN-DNRYRT#MCH del 17/07/2026 → el aporte solo corre de julio a diciembre 2026.
-        // Fuera de esa ventana no se descuenta (revisar con la próxima paritaria, Cláusula 16ª).
+        // Desde enero 2027 se sigue descontando igual por pedido de Matias (30/12/2026), que espera que se
+        // renueve. NO está confirmado por acta: revisar con la próxima paritaria (Cláusula 16ª).
         const anioVista = window.fechaFiltro.getFullYear();
         const mesVista = window.fechaFiltro.getMonth(); // 0 = enero, 6 = julio, 11 = diciembre
-        const aporteSolidarioVigente = (anioVista === 2026 && mesVista >= 6);
+        const aporteSolidarioVigente = (anioVista > 2026 || (anioVista === 2026 && mesVista >= 6));
         const aporteSolidario = (valMes.aporteSolidario && aporteSolidarioVigente) ? (valMes.basico * 0.02) : 0;
 
         const totalBruto = sumaRemunerativa + sumaNoRemunerativa;
