@@ -805,12 +805,6 @@ body:not(.light-mode) input[type="date"]::-webkit-calendar-picker-indicator{filt
 #box-rango{grid-column:span 2;padding:12px;border-radius:14px;border:1px solid var(--border);background:var(--input-bg)}
 #box-rango input{margin-bottom:0}
 #rango-resumen{margin:10px 0 0;font-size:.85rem;font-weight:600;line-height:1.4;color:var(--text-main)}
-#rango-francos{margin-top:10px}
-#rango-francos small{display:block;font-size:.75rem;line-height:1.4;color:var(--text-dim)}
-#rango-dias{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:6px;margin-top:8px;max-height:220px;overflow-y:auto}
-#rango-dias button{padding:8px 2px;border-radius:10px;border:1px solid var(--accent);background:transparent;color:var(--accent);font:inherit;font-size:.8rem;font-weight:700;line-height:1.2;cursor:pointer}
-#rango-dias button span{display:block;font-size:.65rem;font-weight:600}
-#rango-dias button.franco{border:1px dashed var(--border);color:var(--text-dim);text-decoration:line-through}
 #box-feriado label{margin:0 !important;flex:0 0 auto}
 #box-feriado select{flex:1;min-width:0}
 </style>
@@ -1251,7 +1245,7 @@ body:not(.light-mode) input[type="date"]::-webkit-calendar-picker-indicator{filt
                     En el formulario de Guardias, tocá <b>Normal / Sin ausencia</b> y elegí qué pasó ese día. No hace falta poner horario.<br><br>
                     <b>📆 Varios días juntos:</b> en vacaciones y licencias, poné en <b>Fecha</b> el primer día y en <b>¿Hasta qué día?</b> el último. Se cargan todos de una vez. Las faltas y suspensiones se cargan día por día.<br><br>
                     <b>🌴 Vacaciones:</b> suma el plus vacacional del día, hasta 21 días por año. El viático de ese mes se paga solo por los días trabajados y la meta de horas baja 8 hs por día (con 200 hs base).<br><br>
-                    <b>🏥 Licencia / Carpeta:</b> no descuenta básico ni presentismo. La meta de horas baja lo que dura tu turno promedio. Ej: con turnos de 12 hs, un día de licencia baja la meta de 200 a 188 hs. Si cargás varios días juntos, tocá los que tenías <b>franco</b> para sacarlos: si los dejás, la meta baja de más y te cuenta horas extra que no son.<br><br>
+                    <b>🏥 Licencia / Carpeta:</b> no descuenta básico ni presentismo. La meta de horas baja 8 hs por día (con 200 hs base), igual que en vacaciones. Cargá todos los días de la carpeta, <b>también los francos</b>. Es una estimación: el convenio no dice cuántas horas se cuentan por día.<br><br>
                     <b>⚠️ Falta sin aviso:</b> perdés todo el presentismo del mes y se descuenta ese día del básico, la antigüedad, el viático y el adicional no remunerativo.<br><br>
                     <b>🚫 Suspensión disciplinaria:</b> se descuenta igual que la falta sin aviso.
                 </div>
@@ -1774,10 +1768,6 @@ body:not(.light-mode) input[type="date"]::-webkit-calendar-picker-indicator{filt
                 <label for="hasta">¿Hasta qué día? (incluido)</label>
                 <input type="date" id="hasta">
                 <p id="rango-resumen" aria-live="polite"></p>
-                <div id="rango-francos" style="display:none;">
-                    <small>Tocá los días que tenías franco para sacarlos. Si los dejás, la app te cuenta horas extra de más.</small>
-                    <div id="rango-dias"></div>
-                </div>
             </div>
 
             <div id="msj-falta" style="display: none; grid-column: span 2; background: rgba(239, 68, 68, 0.15); border: 1px solid var(--danger); color: var(--text-main); padding: 10px; border-radius: 10px; margin-top: 10px; font-size: 0.85rem; line-height: 1.4;">
@@ -4240,8 +4230,9 @@ async function cargarDatosNube() {
     // Para sumar algo a una entrada ya publicada y que se vuelva a mostrar entera, actualizar su "desde".
     // "desde" es la fecha y hora de publicación: quien creó su cuenta después no la ve al entrar.
     const NOVEDADES = [
-        { desde: '2026-12-30T02:15:00Z', titulo: 'Diciembre de 2026', items: [
+        { desde: '2026-12-30T02:45:00Z', titulo: 'Diciembre de 2026', items: [
             ['🌴', 'Vacaciones de una sola vez', 'En Guardias, elegí vacaciones o licencia, poné hasta qué día y se cargan todos juntos.'],
+            ['🏥', 'Carpeta médica', 'Cada día baja 8 horas la meta del mes. Cargá todos los días, también los francos.'],
             ['🕒', 'Horario completo', 'En el historial de Guardias ahora se lee entero el horario de cada turno.'],
             ['📖', 'Guía de uso renovada', 'En la pestaña Más, con todas las opciones nuevas explicadas por tema.'],
             ['📲', 'Recomendá la app', 'En la pestaña Más, mandásela a un compañero por WhatsApp. Puede instalarla o usarla desde la web.'],
@@ -4498,7 +4489,6 @@ async function cargarDatosNube() {
             let st = 0, totalNoct = 0, totalFeriado = 0, tieneTurnos = false;
             let diasLic = 0, diasVac = 0, diasFaltaSA = 0, diasSusp = 0;
             let plusVacacionalTotal = 0;
-            let sumaHorasParaPromedio = 0, conteoTurnosParaPromedio = 0;
 
             if (!esFuturo) {
                 const turnos = await obtenerTurnosMesEstatico(año, mes);
@@ -4520,14 +4510,11 @@ async function cargarDatosNube() {
                     st += h;
                     totalNoct += n;
                     totalFeriado += calcularHorasFeriadoTurnoPDF(t, v.pagaPuentes);
-                    if (h > 0) { sumaHorasParaPromedio += h; conteoTurnosParaPromedio++; }
                 });
             }
 
-            const promedioHorasTurno = conteoTurnosParaPromedio > 0 ? (sumaHorasParaPromedio / conteoTurnosParaPromedio) : 8;
-            const diasAusenciaJustificada = diasLic + diasVac;
-            // Cada día de vacaciones baja la meta horasBase/25 (8 hs con 200 hs): así lo liquida la empresa (recibo sep-2026)
-            let horasBaseAjustada = Math.max(0, v.horasBase - ((v.horasBase / 25) * diasVac) - (promedioHorasTurno * diasLic));
+            // Cada día de vacaciones o licencia baja la meta horasBase/25 (8 hs con 200 hs), igual que en "Mi sueldo"
+            let horasBaseAjustada = Math.max(0, v.horasBase - ((v.horasBase / 25) * (diasVac + diasLic)));
             horasBaseAjustada = Math.round(horasBaseAjustada);
 
             let pagoHorasExtra = 0;
@@ -4628,7 +4615,6 @@ async function cargarDatosNube() {
         const plusVUnitario = !isNaN(v.plusVac) ? Number(v.plusVac) : (baseHabitual / 25) - (baseHabitual / 30);
         const TOPE_DIAS_VACACIONAL = 21;
         let hs = 0, hsNoct = 0, hsFeriado = 0, diasVac = 0, diasLic = 0, diasDescuento = 0, plusVacacional = 0;
-        let hsServicio = 0, turnosServicio = 0;
         const diasTrabajados = new Set();
         turnos.forEach(t => {
             const h = parseFloat(t.t) || 0;
@@ -4642,12 +4628,10 @@ async function cargarDatosNube() {
             else if (t.falta || t.susp) { diasDescuento++; }
             else {
                 diasTrabajados.add(t.f);
-                if (h > 0) { hsServicio += h; turnosServicio++; }
             }
         });
         const valorHora = baseHabitual / v.horasBase;
-        const promedioTurno = turnosServicio > 0 ? hsServicio / turnosServicio : 8;
-        const meta = Math.round(Math.max(0, v.horasBase - ((v.horasBase / 25) * diasVac) - (promedioTurno * diasLic)));
+        const meta = Math.round(Math.max(0, v.horasBase - ((v.horasBase / 25) * (diasVac + diasLic))));
         const hsExtra = Math.max(0, hs - meta);
         const horasExtra = hsExtra * (!isNaN(v.hora) ? Number(v.hora) : valorHora * 1.5);
         const feriados = hsFeriado * valorHora * (v.tipoFeriado === "50" ? 0.5 : 1);
@@ -5489,9 +5473,7 @@ window.actualizarDiasUsuario = async function(uid, nuevaFechaIso) {
 
     // ====== VACACIONES Y LICENCIAS POR RANGO DE FECHAS ======
     // Se guarda un registro por día, igual que cargándolos de a uno: los cálculos no cambian.
-    // En licencias se pueden sacar los francos, porque cada día baja la meta lo que dura un turno.
     const MAX_DIAS_RANGO = 366;
-    let francosRango = new Set();
 
     function fechasDelRango() {
         const desde = document.getElementById('fecha').value;
@@ -5511,13 +5493,11 @@ window.actualizarDiasUsuario = async function(uid, nuevaFechaIso) {
     window.actualizarRango = function() {
         const caja = document.getElementById('box-rango');
         const inputHasta = document.getElementById('hasta');
-        const esLic = document.getElementById('esLicencia').checked;
-        const visible = !window.turnoEnEdicion && (esLic || document.getElementById('esVacaciones').checked);
+        const visible = !window.turnoEnEdicion && (document.getElementById('esLicencia').checked || document.getElementById('esVacaciones').checked);
         caja.style.display = visible ? 'block' : 'none';
         const btn = document.getElementById('btn-submit-turno');
         if (!visible) {
             inputHasta.value = '';
-            francosRango.clear();
             if (!window.turnoEnEdicion && !btn.disabled) btn.innerText = 'AGENDAR GUARDIA';
             return;
         }
@@ -5525,32 +5505,15 @@ window.actualizarDiasUsuario = async function(uid, nuevaFechaIso) {
         inputHasta.min = desde;
         if (inputHasta.value < desde) inputHasta.value = desde;
         const fechas = fechasDelRango();
-        if (!esLic) francosRango.clear();
-        const dias = fechas.filter(f => !francosRango.has(f)).length;
+        const dias = fechas.length;
         const resumen = document.getElementById('rango-resumen');
         if (!desde) resumen.innerText = 'Elegí arriba la fecha del primer día.';
         else if (fechas.length > MAX_DIAS_RANGO) resumen.innerText = '⚠️ Revisá las fechas: es más de un año.';
         else resumen.innerText = fechas.length === 1 ? `Solo el ${fechaCorta(desde)}: 1 día`
             : `Del ${fechaCorta(desde)} al ${fechaCorta(inputHasta.value)}: ${cantidadDias(dias)}`;
 
-        const conFrancos = esLic && fechas.length > 1 && fechas.length <= MAX_DIAS_RANGO;
-        document.getElementById('rango-francos').style.display = conFrancos ? 'block' : 'none';
-        document.getElementById('rango-dias').innerHTML = !conFrancos ? '' : fechas.map(f => {
-            const franco = francosRango.has(f);
-            return `<button type="button" data-rango-fecha="${f}" class="${franco ? 'franco' : ''}" aria-pressed="${!franco}"><span>${diaAbrev(new Date(f + 'T00:00:00'))}</span>${fechaCorta(f)}</button>`;
-        }).join('');
         if (!btn.disabled) btn.innerText = dias > 1 ? `AGENDAR ${dias} DÍAS` : 'AGENDAR DÍA';
     };
-    document.getElementById('rango-dias').addEventListener('click', (ev) => {
-        const b = ev.target.closest('[data-rango-fecha]');
-        if (!b) return;
-        const f = b.dataset.rangoFecha;
-        if (!francosRango.delete(f)) francosRango.add(f);
-        const caja = document.getElementById('rango-dias'), alto = caja.scrollTop;
-        window.actualizarRango();
-        caja.scrollTop = alto;
-    });
-
     // Revisa todos los días antes de guardar. Los que ya tienen la misma ausencia se saltean;
     // si hay otra cosa cargada, no se guarda nada y se avisa cuáles son.
     async function guardarRango(tipo, lugar) {
@@ -5560,10 +5523,8 @@ window.actualizarDiasUsuario = async function(uid, nuevaFechaIso) {
             window.actualizarRango();
             if (msj) window.showToast(msj, 'danger');
         };
-        const rango = fechasDelRango();
-        if (rango.length > MAX_DIAS_RANGO) return cortar('⚠️ Revisá las fechas: es más de un año.');
-        const fechas = rango.filter(f => !francosRango.has(f));
-        if (!fechas.length) return cortar('⚠️ Sacaste todos los días. Dejá al menos uno.');
+        const fechas = fechasDelRango();
+        if (fechas.length > MAX_DIAS_RANGO) return cortar('⚠️ Revisá las fechas: es más de un año.');
 
         const porDia = {};
         for (const m of new Set(fechas.map(f => f.slice(0, 7)))) {
@@ -6232,27 +6193,12 @@ window.actualizarDiasUsuario = async function(uid, nuevaFechaIso) {
         const totalDiasAusente = diasFaltaSinAviso + diasLicencia + diasVacaciones + diasSuspension;
         const diasAusenciaJustificada = diasLicencia + diasVacaciones;
 
-        // --- PROMEDIO DE HORAS (se calcula aquí para usarlo en horasBaseAjustada Y viáticos) ---
-        let sumaHorasParaPromedio = 0;
-        let conteoTurnosParaPromedio = 0;
-        window.turnos.forEach((t) => {
-            const fObj = new Date(t.f + "T00:00:00");
-            if (fObj.getMonth() !== window.fechaFiltro.getMonth() || fObj.getFullYear() !== window.fechaFiltro.getFullYear()) return;
-            if (!t.vac && !t.lic && !t.falta && !t.susp && t.t > 0) {
-                sumaHorasParaPromedio += t.t;
-                conteoTurnosParaPromedio++;
-            }
-        });
-        // Promedio por defecto 8hs si no hay turnos cargados aún
-        let promedioHorasTurno = conteoTurnosParaPromedio > 0 ? (sumaHorasParaPromedio / conteoTurnosParaPromedio) : 8;
-
-        // FIX Bug 2: horasBaseAjustada usa el turno real en lugar del divisor fijo /30
-        // Para un trabajador de 12hs: 1 licencia reduce la meta en 12h, no en 6.67h
         // Vacaciones: cada día baja la meta horasBase/25 (8 hs con 200 hs), no el largo del turno.
         // Verificado con recibo real sep-2026: 14 guardias de 12 hs (168 hs) + 7 días de vacaciones
         // → meta 200 − 7×8 = 144 → 24 hs extra, que es lo que liquidó la empresa.
-        // Licencias: se mantiene el criterio anterior (largo promedio de turno), sin recibo que lo confirme.
-        let horasBaseAjustada = Math.max(0, valMes.horasBase - ((valMes.horasBase / 25) * diasVacaciones) - (promedioHorasTurno * diasLicencia));
+        // Licencias: mismo criterio, por cada día corrido (francos incluidos). Lo eligió Matias el 30/12/2026;
+        // es una estimación: falta un recibo de un mes con carpeta y horas extra que lo confirme.
+        let horasBaseAjustada = Math.max(0, valMes.horasBase - ((valMes.horasBase / 25) * diasAusenciaJustificada));
         horasBaseAjustada = Math.round(horasBaseAjustada);
 
         let pagoHorasTotales = 0, hsExtra = 0;
