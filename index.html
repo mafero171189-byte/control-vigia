@@ -1317,7 +1317,7 @@ body:not(.light-mode) input[type="date"]::-webkit-calendar-picker-indicator{filt
                     <b>Cuándo baja el viático:</b> por faltas sin aviso y suspensiones, que descuentan esos días. En un mes con vacaciones se paga solo por los días trabajados: 8 días en septiembre son 8 × $20.960 = $167.680. Trabajar menos turnos porque no te asignaron servicios no lo baja.<br><br>
                     <b>Garantizado o en mano:</b> hasta completar la meta ves el sueldo <b>garantizado</b>, el que te corresponde con el mes completo. Cuando la completás pasa a <b>neto en mano (estimado)</b>.<br><br>
                     <b>En Inicio</b> tenés los días de servicio, las horas totales, nocturnas y de feriado, y una barra con el progreso del mes.<br><br>
-                    <b>Si todavía no salió la escala del mes,</b> la app usa los últimos valores conocidos y te lo avisa en Mi sueldo.
+                    <b>Si todavía no salió la escala del mes,</b> la app sigue con los montos del último mes cargado y te lo avisa en Mi sueldo. Cuando se cargan los nuevos, se actualiza sola.
                 </div>
             </div>
 
@@ -1807,7 +1807,7 @@ body:not(.light-mode) input[type="date"]::-webkit-calendar-picker-indicator{filt
     <div class="salary-card">
         <div class="bruto-text">Bruto Estimado: <b id="totalBruto">$ 0,00</b></div>
         <div id="aviso-valores-desactualizados" style="display:none; margin:8px 0; padding:8px 10px; background:rgba(245,158,11,0.12); border:1px solid var(--warning); border-radius:8px; font-size:0.68rem; color:var(--warning); line-height:1.4; text-align:left;">
-            ⚠️ Todavía no hay paritaria cargada para este mes. El cálculo usa los últimos valores conocidos (diciembre 2026), así que es solo una referencia. Podés cargar los valores reales en Configuración.
+            ⚠️ Todavía no hay montos nuevos para este mes. El cálculo sigue con los de <b id="escala-usada">diciembre de 2026</b> y se actualiza solo cuando se carguen los nuevos.
         </div>
         <span id="neto-title-label" class="neto-title">SUELDO GARANTIZADO (MES COMPLETO)</span>
         <div class="monto-fila"><h2 id="totalNeto" style="margin-bottom: 5px;">$ 0,00</h2><button type="button" class="btn-ojo" onclick="alternarMontos()" title="Ocultar o mostrar los montos" aria-label="Ocultar o mostrar los montos"><svg class="ico ojo-abierto" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="ico ojo-tachado" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><path d="M4 20L20 4"/></svg></button></div>
@@ -2451,6 +2451,17 @@ body:not(.light-mode) input[type="date"]::-webkit-calendar-picker-indicator{filt
         return Math.max(0, años);
     };
 
+    // Última escala cargada antes del mes pedido, desde diciembre 2026 en adelante.
+    const ESCALA_DIC_2026 = { b: 1085000, p: 180000, v: 545000, nr: 120000, vac: 21800 };
+    function ultimaEscalaAntesDe(año, mes) {
+        for (let n = año * 12 + mes - 1; n >= 2026 * 12 + 11; n--) {
+            const a = Math.floor(n / 12), m = n % 12;
+            const cargada = window.valoresUPSRA[`${a}-${m}`];
+            if (cargada && cargada.b > 0) return { valores: cargada, nombre: `${window.meses[m].toLowerCase()} de ${a}` };
+        }
+        return { valores: ESCALA_DIC_2026, nombre: 'diciembre de 2026' };
+    }
+
     window.obtenerValoresMes = function(fObj, categoriaForzada = null) {
         if (!fObj) fObj = new Date();
         const año = fObj.getFullYear();
@@ -2506,18 +2517,18 @@ body:not(.light-mode) input[type="date"]::-webkit-calendar-picker-indicator{filt
                 else if (mes === 8) auto = { b: 1037600, p: 180000, v: 524000, nr: 50000, vac: 20960 }; // Septiembre
                 else if (mes === 9) auto = { b: 1053200, p: 180000, v: 534000, nr: 60000, vac: 21360 }; // Octubre
                 else if (mes === 10) auto = { b: 1069000, p: 180000, v: 545000, nr: 70000, vac: 21800 }; // Noviembre
-                else auto = { b: 1085000, p: 180000, v: 545000, nr: 120000, vac: 21800 }; // Diciembre
+                else auto = ESCALA_DIC_2026; // Diciembre
         }
 
         // Básico de la escala propia de este mes (no el arrastrado de abajo), para avisarle a quien cargó otro a mano
         if (auto && auto.b > 0) v.basicoEscala = auto.b;
 
-        // Después de dic-2026 todavía no hay paritaria cargada. Sin este arrastre la app
-        // mostraría $0 en todo a partir de enero 2027 (a menos que el admin cargue los valores
-        // o el usuario los ponga a mano). Arrastramos los últimos valores conocidos y marcamos
-        // el mes como desactualizado para poder avisarlo en pantalla.
-        if (!auto && (año > 2026 || (año === 2026 && mes > 11))) {
-            auto = { b: 1085000, p: 180000, v: 545000, nr: 120000, vac: 21800 }; // últimos conocidos: dic-2026
+        // Mes posterior a dic-2026 sin escala propia: siguen los montos del último mes cargado
+        // (diciembre 2026 hasta que el admin cargue uno más nuevo) y se avisa en pantalla.
+        if (!auto && año > 2026) {
+            const ultima = ultimaEscalaAntesDe(año, mes);
+            auto = ultima.valores;
+            v.escalaDe = ultima.nombre;
             // Solo avisamos si el básico realmente sale del arrastre: si el usuario cargó
             // sus valores a mano, los suyos mandan y no hay nada desactualizado que avisar.
             if (isNaN(v.basico)) v.valoresDesactualizados = true;
@@ -4198,7 +4209,8 @@ async function cargarDatosNube() {
     // Para sumar algo a una entrada ya publicada y que se vuelva a mostrar entera, actualizar su "desde".
     // "desde" es la fecha y hora de publicación: quien creó su cuenta después no la ve al entrar.
     const NOVEDADES = [
-        { desde: '2026-12-27T20:15:00Z', titulo: 'Diciembre de 2026', items: [
+        { desde: '2026-12-30T01:30:00Z', titulo: 'Diciembre de 2026', items: [
+            ['💵', 'Montos de enero', 'Si no hay montos nuevos, tu sueldo sigue con los de diciembre hasta que se carguen.'],
             ['📖', 'Guía de uso renovada', 'En la pestaña Más, con todas las opciones nuevas explicadas por tema.'],
             ['📲', 'Recomendá la app', 'En la pestaña Más, mandásela a un compañero por WhatsApp. Puede instalarla o usarla desde la web.'],
             ['📍', 'Puestos con un toque', 'En Guardias, tocá uno de tus puestos de siempre y se carga solo.'],
@@ -6183,7 +6195,10 @@ window.actualizarDiasUsuario = async function(uid, nuevaFechaIso) {
         const totalNeto = totalBruto - descuentosLey - aporteSolidario - totalDescuentosPropios;
         
         const avisoDesact = document.getElementById('aviso-valores-desactualizados');
-        if (avisoDesact) avisoDesact.style.display = valMes.valoresDesactualizados ? 'block' : 'none';
+        if (avisoDesact) {
+            avisoDesact.style.display = valMes.valoresDesactualizados ? 'block' : 'none';
+            if (valMes.escalaDe) document.getElementById('escala-usada').textContent = valMes.escalaDe;
+        }
         actualizarAvisoBasicoManual();
         renderDescuentosPropios(descuentosPropios);
         const avisoAporte = document.getElementById('aviso-aporte-pendiente');
